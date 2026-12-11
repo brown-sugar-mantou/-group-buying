@@ -2,2174 +2,2396 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>團購系統 v4.6 - 旗艦視覺完全體 (未壓縮完整版)</title>
-  
-  <!-- 鎖定縮放與沉浸式頂部設定：確保在手機上像原生 APP，不被隨意放大縮小 -->
+  <title>樂鎂團購｜iOS 系統商操作台 v6.0</title>
+  <meta name="description" content="樂鎂團購 iOS 原生風格系統商操作台：即時連動試算表、全站待出貨佇列、批發箱數快選建單與一指物流出貨。">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  
-  <!-- PWA & iOS 桌面化設定：讓 Web App 具有原生 APP 的質感與全螢幕體驗 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="團購系統">
-  <meta name="theme-color" content="#ffffff">
-  
-  <!-- 引入設計師字體：Montserrat 用於標題，Inter 用於內文，提升整體高級感 -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
-  
-  <!-- 外部資源載入：Lucide Icons 向量圖示庫 與 LINE LIFF SDK -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="樂鎂系統台">
+  <meta name="theme-color" content="#F2F2F7">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" defer></script>
 
   <style>
-    /************************************************
-     * 1. 核心設計系統 (Design System & Variables)
-     ************************************************/
+    /*************************************************************************
+     * 1. iOS 18 Human Interface Guidelines Design System
+     *************************************************************************/
     :root {
-      /* 亮色模式定義 (iOS 標準色盤的高級版本) */
       --bg: #F2F2F7;
-      --card-bg: #FFFFFF;
-      --primary: #1C1C1E; 
-      --accent: #007AFF; 
-      --accent-soft: rgba(0, 122, 255, 0.12);
-      --accent-hover: #0056B3;
+      --card: #FFFFFF;
+      --elevated: #FFFFFF;
+      --fill: rgba(120, 120, 128, 0.12);
+      --fill-strong: rgba(120, 120, 128, 0.20);
+      --sep: rgba(60, 60, 67, 0.16);
       --text: #1C1C1E;
-      --text-soft: #8E8E93;
-      --separator: rgba(60, 60, 67, 0.12);
-      --input-bg: #F2F2F7;
-      --shadow-sm: 0 2px 10px rgba(0,0,0,0.04);
-      --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
-      --shadow-lg: 0 15px 40px rgba(0,0,0,0.12);
-      --nav-height: 88px;
-      --danger: #FF3B30;
-      --success: #34C759;
-      --warning: #FF9500;
-      --glass: rgba(255, 255, 255, 0.75);
+      --sub: #6C6C70;
+      --blue: #007AFF;
+      --blue-soft: rgba(0, 122, 255, 0.12);
+      --green: #248A3D;
+      --green-soft: rgba(52, 199, 89, 0.15);
+      --orange: #C96A00;
+      --orange-soft: rgba(255, 149, 0, 0.14);
+      --red: #FF3B30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --glass: rgba(249, 249, 251, 0.86);
+      --backdrop: rgba(0, 0, 0, 0.36);
+      --seg-active: #FFFFFF;
+      --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+      --tab-height: 60px;
     }
 
     [data-theme="dark"] {
-      /* 暗黑模式定義 (OLED 深邃沉浸風格) */
       --bg: #000000;
-      --card-bg: #1C1C1E;
-      --primary: #F2F2F7;
-      --accent: #0A84FF;
-      --accent-soft: rgba(10, 132, 255, 0.18);
+      --card: #1C1C1E;
+      --elevated: #2C2C2E;
+      --fill: rgba(120, 120, 128, 0.28);
+      --fill-strong: rgba(120, 120, 128, 0.42);
+      --sep: rgba(84, 84, 88, 0.55);
       --text: #FFFFFF;
-      --text-soft: rgba(235, 235, 245, 0.6);
-      --separator: rgba(84, 84, 88, 0.5);
-      --input-bg: #2C2C2E;
-      --glass: rgba(28, 28, 30, 0.85);
+      --sub: #AEAEB2;
+      --blue: #0A84FF;
+      --blue-soft: rgba(10, 132, 255, 0.20);
+      --green: #30D158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --orange: #FF9F0A;
+      --orange-soft: rgba(255, 159, 10, 0.20);
+      --red: #FF453A;
+      --red-soft: rgba(255, 69, 58, 0.20);
+      --glass: rgba(28, 28, 30, 0.88);
+      --backdrop: rgba(0, 0, 0, 0.65);
+      --seg-active: #3A3A3C;
+      --seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
 
-    /************************************************
-     * 2. 全域基礎樣式 (Global Base)
-     ************************************************/
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
     }
-    
-    body {
+
+    html, body {
       background: var(--bg);
       color: var(--text);
-      display: flex;
-      justify-content: center;
-      /* 預留底部導覽列與 iOS 橫條的空間 */
-      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
-      min-height: 100vh;
+      min-height: 100%;
+      font-variant-numeric: tabular-nums;
       overflow-x: hidden;
-      overflow-y: hidden; /* 外層不滾動，由分頁容器自行控制滾動 */
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
     }
 
-    /* 隱藏捲軸但保留滾動功能，讓畫面更乾淨 */
-    ::-webkit-scrollbar { 
-      display: none; 
-    }
-    
-    /* 粒子畫布：沉浸式動態背景 */
-    #particle-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.65;
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
     }
 
-    /************************************************
-     * 3. 歡迎頁視覺強化 (豪華 Logo 與 字體)
-     ************************************************/
-    #welcome-overlay {
-      position: fixed;
-      inset: 0;
-      background: var(--card-bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 10000;
-      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    
-    #welcome-overlay.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-50px) scale(1.05);
-    }
-    
-    .welcome-container {
-      text-align: center;
-      width: 100%;
-      max-width: 340px;
-      padding: 30px;
-    }
-    
-    /* 旗艦級 Logo 複合設計 */
-    .logo-wrapper {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      margin: 0 auto 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    
-    .logo-box {
-      width: 150px;
-      height: 150px;
-      background: linear-gradient(135deg, var(--accent) 0%, #5856D6 100%);
-      border-radius: 50px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 35px 70px rgba(0, 122, 255, 0.45);
-      position: relative;
-      z-index: 5;
-      overflow: hidden;
-      animation: logoMainFloat 4s ease-in-out infinite;
-    }
-    
-    /* 豪華購物車 SVG：填充撐滿感 */
-    .rich-cart-icon {
-      width: 110px;
-      height: 110px;
-      fill: white;
-      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
-      z-index: 6;
-      transition: filter 0.3s ease;
-    }
-    
-    /* 閃爍掃光動畫層 */
-    .logo-box::after {
-      content: '';
-      position: absolute;
-      top: -50%; 
-      left: -160%;
-      width: 120%; 
-      height: 200%;
-      background: linear-gradient(95deg, transparent, rgba(255,255,255,0.45), transparent);
-      transform: rotate(25deg);
-      animation: shimmerEffect 4s infinite;
-    }
-    
-    /* 裝飾性旋轉背板 */
-    .logo-bg-decor {
-      position: absolute;
-      width: 145px; height: 145px;
-      background: var(--accent);
-      opacity: 0.15;
-      border-radius: 45px;
-      transform: rotate(-12deg);
-      z-index: 2;
-      animation: logoRotateBack 20s linear infinite;
-    }
-    
-    /* 底部發光暈染 */
-    .logo-glow {
-      position: absolute;
-      inset: -50px;
-      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 75%);
-      z-index: 1;
-      animation: glowPulse 3s ease-in-out infinite;
-    }
-
-    /* 歡迎頁動畫定義 */
-    @keyframes shimmerEffect { 
-      0% { left: -160%; } 
-      25% { left: 160%; } 
-      100% { left: 160%; } 
-    }
-    
-    @keyframes logoMainFloat { 
-      0%, 100% { transform: translateY(0) rotate(0); } 
-      50% { transform: translateY(-20px) rotate(1.5deg); } 
-    }
-    
-    @keyframes logoRotateBack { 
-      from { transform: rotate(0deg); } 
-      to { transform: rotate(360deg); } 
-    }
-    
-    @keyframes glowPulse { 
-      0%, 100% { opacity: 0.25; transform: scale(1); } 
-      50% { opacity: 0.55; transform: scale(1.15); } 
-    }
-
-    .welcome-title { 
-      font-family: 'Montserrat', sans-serif;
-      font-size: 3rem; 
-      font-weight: 900; 
-      letter-spacing: -2.5px; 
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-    
-    .welcome-subtitle { 
-      font-family: 'Inter', sans-serif;
-      font-size: 0.9rem; 
-      color: var(--accent); 
-      margin-bottom: 60px; 
-      font-weight: 800; 
-      letter-spacing: 6px; 
-      text-transform: uppercase;
-      opacity: 0.95;
-    }
-    
-    .welcome-btn {
-      width: 100%;
-      padding: 24px;
-      background: var(--primary);
-      color: var(--card-bg);
+    button {
       border: none;
-      border-radius: 28px;
-      font-weight: 800;
-      font-size: 1.2rem;
+      background: none;
       cursor: pointer;
-      box-shadow: var(--shadow-lg);
-      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
-    }
-    
-    .welcome-btn:active { 
-      transform: scale(0.92); 
-      opacity: 0.9; 
     }
 
-    /************************************************
-     * 4. 頁面系統 (手勢滑動與鎖定)
-     ************************************************/
-    .main-wrapper {
-      width: 100%;
-      height: 100vh;
-      overflow: hidden;
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-    
-    .container {
-      width: 100%;
-      max-width: 500px;
-      height: 100%;
-      position: relative;
-    }
-    
-    .page {
-      position: absolute;
-      top: 0; 
-      left: 0;
-      width: 100%; 
-      height: 100%;
-      padding: calc(env(safe-area-inset-top) + 20px) 20px 140px 20px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      display: none;
-      transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
-    }
-    
-    .page.active { 
-      display: block; 
-    }
-    
-    /* 轉場動畫樣式 */
-    .slide-left-exit { transform: translateX(-100%); opacity: 0; }
-    .slide-right-exit { transform: translateX(100%); opacity: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    header { 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center; 
-      margin-bottom: 32px; 
-      padding: 0 8px; 
-    }
-    
-    header h1 { 
-      font-size: 2rem; 
-      font-weight: 900; 
-      letter-spacing: -1px; 
-    }
-
-    .theme-btn { 
-      width: 48px; 
-      height: 48px; 
-      border-radius: 20px; 
-      background: var(--card-bg); 
-      border: 1.5px solid var(--separator); 
-      color: var(--text); 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      cursor: pointer; 
-      box-shadow: var(--shadow-sm); 
-      transition: transform 0.3s ease, background 0.3s ease; 
-    }
-    
-    .theme-btn:active { 
-      transform: scale(0.85); 
-      background: var(--input-bg); 
-    }
-
-    /************************************************
-     * 5. 品牌大卡片牆 (Visual Menu)
-     ************************************************/
-    .brand-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 40px;
-    }
-    
-    .brand-card {
-      background: var(--card-bg);
-      border-radius: 32px;
-      padding: 28px 24px;
+    /*************************************************************************
+     * 2. App Shell, Top Glass Nav & Bottom iOS Tab Bar
+     *************************************************************************/
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      box-shadow: var(--shadow-sm);
-      border: 1.5px solid var(--separator);
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      cursor: pointer;
       position: relative;
-    }
-    
-    .brand-card:active { 
-      transform: scale(0.94); 
-      box-shadow: 0 4px 12px rgba(0,0,0,0.02); 
-    }
-    
-    .brand-icon {
-      width: 54px; 
-      height: 50px;
-      background: var(--accent-soft);
-      border-radius: 18px;
-      display: flex; 
-      align-items: center; 
-      justify-content: center;
-      margin-bottom: 18px; 
-      color: var(--accent);
-    }
-    
-    .brand-name { 
-      font-weight: 800; 
-      font-size: 1.15rem; 
-      margin-bottom: 6px; 
-      line-height: 1.2; 
-    }
-    
-    .brand-tag { 
-      font-size: 0.8rem; 
-      font-weight: 700; 
-      color: var(--text-soft); 
+      background: var(--bg);
     }
 
-    /************************************************
-     * 6. 下單系統抽屜與狀態 (即時統計)
-     ************************************************/
-    .sheet-overlay {
-      position: fixed; 
-      inset: 0; 
-      background: rgba(0,0,0,0.5);
-      backdrop-filter: blur(15px); 
-      -webkit-backdrop-filter: blur(15px);
-      z-index: 20000; 
-      visibility: hidden; 
-      opacity: 0; 
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    
-    .sheet-overlay.visible { 
-      visibility: visible; 
-      opacity: 1; 
-    }
-    
-    .bottom-sheet {
-      position: fixed; 
-      bottom: 0; 
-      left: 0; 
-      right: 0;
-      background: var(--card-bg); 
-      border-radius: 44px 44px 0 0;
-      padding: 16px 24px calc(50px + env(safe-area-inset-bottom));
-      transform: translateY(100%);
-      transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1);
-      z-index: 20001; 
-      max-height: 94vh; 
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      box-shadow: 0 -20px 50px rgba(0,0,0,0.18);
-    }
-    
-    .bottom-sheet.visible { 
-      transform: translateY(0); 
-    }
-    
-    .sheet-handle { 
-      width: 50px; 
-      height: 6px; 
-      background: var(--separator); 
-      border-radius: 3px; 
-      margin: 0 auto 32px; 
-      opacity: 0.6; 
+    @media (min-width: 640px) {
+      .app-shell {
+        border-left: 0.5px solid var(--sep);
+        border-right: 0.5px solid var(--sep);
+      }
     }
 
-    /* 即時統計膠囊：選購數量時動態浮現 */
-    .summary-capsule {
-      display: inline-flex; 
-      align-items: center; 
-      gap: 10px;
-      padding: 12px 22px; 
-      background: var(--accent-soft); 
-      color: var(--accent);
-      border-radius: 100px; 
-      font-weight: 800; 
-      font-size: 0.95rem;
-      margin-bottom: 28px; 
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
-      border: 1.5px solid rgba(0, 122, 255, 0.2);
-      transform: scale(0.85); 
-      opacity: 0;
-    }
-    
-    .summary-capsule.active { 
-      transform: scale(1); 
-      opacity: 1; 
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--sep);
+      padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
     }
 
-    /* 產品手動輸入列 */
-    .qty-row {
-      background: var(--input-bg); 
-      border-radius: 26px;
-      padding: 16px 24px; 
-      display: flex; 
+    .top-nav-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center; 
-      margin-bottom: 14px; 
-      transition: background 0.3s ease;
-    }
-    
-    .qty-label { 
-      font-weight: 700; 
-      font-size: 1.1rem; 
-      color: var(--text); 
-      flex: 1; 
-      padding-right: 15px; 
-    }
-    
-    .qty-manual-input {
-      width: 90px; 
-      padding: 15px; 
-      background: var(--card-bg);
-      border: 2px solid transparent; 
-      border-radius: 18px;
-      text-align: center; 
-      font-weight: 800; 
-      font-size: 1.25rem;
-      color: var(--accent); 
-      outline: none; 
-      box-shadow: var(--shadow-sm);
-      transition: all 0.3s ease;
-      user-select: auto !important; 
-      -webkit-user-select: auto !important;
-    }
-    
-    .qty-manual-input:focus { 
-      border-color: var(--accent); 
-      box-shadow: 0 0 0 5px var(--accent-soft); 
-      background: var(--card-bg); 
-    }
-
-    /************************************************
-     * 7. 表單與資料輸入 (完美比例與跨裝置相容)
-     ************************************************/
-    .section-title { 
-      font-size: 1.05rem; 
-      font-weight: 800; 
-      color: var(--text-soft); 
-      margin: 40px 0 20px 6px; 
-      display: flex; 
-      align-items: center; 
-      gap: 10px; 
-      text-transform: uppercase; 
-      letter-spacing: 1px; 
-    }
-    
-    .input-box { 
-      margin-bottom: 18px; 
-      position: relative; 
-      width: 100%; 
-    }
-    
-    .input-box i { 
-      position: absolute; 
-      left: 20px; 
-      top: 50%; 
-      transform: translateY(-50%); 
-      color: var(--text-soft); 
-      width: 22px; 
-      z-index: 2; 
-      pointer-events: none; 
-      transition: color 0.3s ease; 
-    }
-    
-    .modern-input {
-      width: 100%; 
-      height: 64px;
-      padding: 0 20px 0 58px;
-      background: var(--input-bg); 
-      border: 2.5px solid transparent;
-      border-radius: 22px; 
-      font-size: 1.15rem; 
-      color: var(--text);
-      font-weight: 600; 
-      outline: none; 
-      transition: border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, background 0.4s ease;
-      -webkit-appearance: none; 
-      appearance: none; 
-      display: flex; 
-      align-items: center;
-      user-select: auto !important; 
-      -webkit-user-select: auto !important;
-    }
-    
-    .modern-input:focus { 
-      border-color: var(--accent); 
-      background: var(--card-bg); 
-      box-shadow: 0 8px 25px rgba(0, 122, 255, 0.12); 
-    }
-    
-    .modern-input:focus + i { 
-      color: var(--accent); 
-    }
-    
-    /* 修正日期選擇器在行動裝置的顯示比例，與其他輸入框對齊 */
-    input[type="date"].modern-input { 
-      line-height: 1.1; 
-      padding-top: 0; 
-      padding-bottom: 0; 
-    }
-
-    .main-btn {
-      width: 100%; 
-      padding: 24px;
-      background: var(--accent); 
-      color: white;
-      border: none; 
-      border-radius: 26px;
-      font-size: 1.3rem; 
-      font-weight: 800;
-      margin-top: 30px; 
-      cursor: pointer;
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      gap: 14px;
-      box-shadow: 0 12px 35px rgba(0, 122, 255, 0.4);
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
-    }
-    
-    .main-btn:active { 
-      transform: scale(0.95); 
-      opacity: 0.9; 
-    }
-    
-    .main-btn:disabled { 
-      background: var(--text-soft); 
-      box-shadow: none; 
-      cursor: not-allowed; 
-      opacity: 0.6; 
-    }
-
-    /************************************************
-     * 8. 紀錄系統 (手風琴摺疊卡片)
-     ************************************************/
-    .record-card {
-      background: var(--card-bg); 
-      border-radius: 36px;
-      padding: 26px; 
-      margin-bottom: 22px;
-      border: 1.5px solid var(--separator);
-      box-shadow: var(--shadow-sm); 
-      cursor: pointer;
-      overflow: hidden; 
-      transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
-      position: relative;
-    }
-    
-    .record-card.expanded { 
-      border-color: var(--accent); 
-      box-shadow: var(--shadow-lg); 
-      transform: scale(1.02); 
-    }
-    
-    /* 展開箭頭指示器 */
-    .record-card::after {
-      content: '▼'; 
-      position: absolute; 
-      top: 32px; 
-      right: 26px;
-      font-size: 0.7rem; 
-      color: var(--text-soft); 
-      transition: transform 0.4s ease, color 0.4s ease;
-    }
-    
-    .record-card.expanded::after { 
-      transform: rotate(180deg); 
-      color: var(--accent); 
-    }
-
-    .expand-details {
-      max-height: 0; 
-      opacity: 0; 
-      transform: translateY(-15px);
-      overflow: hidden; 
-      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease, transform 0.5s ease, margin 0.5s ease, padding 0.5s ease;
-    }
-    
-    .record-card.expanded .expand-details {
-      max-height: 1200px; 
-      opacity: 1; 
-      transform: translateY(0);
-      margin-top: 26px; 
-      padding-top: 24px; 
-      border-top: 1.5px solid var(--separator);
-    }
-    
-    .status-badge { 
-      padding: 8px 16px; 
-      border-radius: 16px; 
-      font-size: 0.8rem; 
-      font-weight: 800; 
-    }
-    
-    .status-badge.unshipped { 
-      background: #FEF3C7; 
-      color: #D97706; 
-    }
-    
-    .status-badge.shipped { 
-      background: #DCFCE7; 
-      color: #15803D; 
-    }
-
-    .record-items { 
-      background: var(--input-bg); 
-      border-radius: 22px; 
-      padding: 20px; 
-      margin-bottom: 20px; 
-      font-size: 1.05rem; 
-      font-weight: 700; 
-    }
-    
-    .record-item-row { 
-      display: flex; 
-      justify-content: space-between; 
-      padding: 8px 0; 
-      border-bottom: 1px solid rgba(0,0,0,0.03); 
-    }
-    
-    .record-item-row:last-child { 
-      border-bottom: none; 
-    }
-    
-    .record-total { 
-      border-top: 2px dashed var(--separator); 
-      margin-top: 15px; 
-      padding-top: 15px; 
-      color: var(--accent); 
-      font-size: 1.2rem; 
-      font-weight: 900; 
-    }
-
-    /************************************************
-     * 9. 系統視覺與輔助工具列 (Toast, Nav, Skeleton)
-     ************************************************/
-    .nav { 
-      position: fixed; 
-      bottom: 0; 
-      left: 0; 
-      right: 0; 
-      background: var(--glass); 
-      backdrop-filter: blur(28px); 
-      -webkit-backdrop-filter: blur(28px); 
-      border-top: 1px solid var(--separator); 
-      display: flex; 
-      justify-content: space-around; 
-      height: var(--nav-height); 
-      padding-bottom: env(safe-area-inset-bottom); 
-      z-index: 1000; 
-      transition: background 0.4s ease; 
-    }
-    
-    .nav-item { 
-      display: flex; 
-      flex-direction: column; 
-      align-items: center; 
-      justify-content: center; 
-      flex: 1; 
-      color: var(--text-soft); 
-      font-size: 0.8rem; 
-      font-weight: 800; 
-      gap: 6px; 
-      cursor: pointer; 
-      transition: color 0.3s ease; 
-    }
-    
-    .nav-item.active { 
-      color: var(--accent); 
-    }
-    
-    .nav-item i { 
-      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
-    }
-    
-    .nav-item.active i { 
-      transform: scale(1.2) translateY(-3px); 
-    }
-
-    .toast { 
-      position: fixed; 
-      top: calc(env(safe-area-inset-top) + 24px); 
-      left: 50%; 
-      transform: translateX(-50%) translateY(-120px); 
-      background: var(--primary); 
-      color: var(--bg); 
-      padding: 18px 34px; 
-      border-radius: 40px; 
-      font-weight: 800; 
-      z-index: 30000; 
-      display: flex; 
-      align-items: center; 
-      gap: 14px; 
-      box-shadow: var(--shadow-lg); 
-      transition: transform 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28); 
-      font-size: 1.05rem; 
-    }
-    
-    .toast.show { 
-      transform: translateX(-50%) translateY(0); 
-    }
-
-    .kb-toolbar { 
-      position: fixed; 
-      bottom: 0; 
-      left: 0; 
-      right: 0; 
-      background: var(--input-bg); 
-      border-top: 1.5px solid var(--separator); 
-      display: flex; 
-      justify-content: space-between; 
-      padding: 16px 26px; 
-      z-index: 25000; 
-      transform: translateY(100%); 
-      transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1); 
-    }
-    
-    .kb-toolbar.visible { 
-      transform: translateY(0); 
-    }
-    
-    .kb-toolbar button { 
-      background: none; 
-      border: none; 
-      color: var(--accent); 
-      font-weight: 800; 
-      font-size: 1.1rem; 
-      cursor: pointer; 
-      display: flex; 
-      align-items: center; 
-      gap: 6px; 
-    }
-
-    /* 骨架屏載入動畫 */
-    .skeleton-card { 
-      background: var(--card-bg); 
-      border-radius: 32px; 
-      padding: 24px; 
-      margin-bottom: 20px; 
-      box-shadow: var(--shadow-sm); 
-      border: 1px solid var(--separator);
-    }
-    
-    .skeleton { 
-      height: 20px; 
-      background: linear-gradient(90deg, var(--input-bg) 25%, var(--bg) 50%, var(--input-bg) 75%); 
-      background-size: 200% 100%; 
-      animation: skeleton-loading 1.5s infinite; 
-      border-radius: 12px; 
-      margin-bottom: 14px; 
-    }
-    
-    @keyframes skeleton-loading { 
-      0% { background-position: 200% 0; } 
-      100% { background-position: -200% 0; } 
-    }
-
-    /* 成功勾選層動畫 */
-    .success-overlay { 
-      position: fixed; 
-      inset: 0; 
-      background: rgba(255,255,255,0.94); 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      z-index: 50000; 
-      visibility: hidden; 
-      opacity: 0; 
-      transition: opacity 0.4s ease, visibility 0.4s ease; 
-    }
-    
-    .success-overlay.show { 
-      visibility: visible; 
-      opacity: 1; 
-    }
-    
-    .success-box { 
-      width: 150px; 
-      height: 150px; 
-      background: var(--success); 
-      border-radius: 52px; 
-      display: flex; 
-      align-items: center; 
-      justify-content: center; 
-      color: white; 
-      box-shadow: 0 25px 60px rgba(52, 199, 89, 0.45); 
-      animation: successPopEffect 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; 
-    }
-    
-    @keyframes successPopEffect { 
-      from { scale: 0; transform: rotate(-20deg); } 
-      to { scale: 1; transform: rotate(0); } 
-    }
-
-    /* 搖晃錯誤防呆提示 */
-    .shake { 
-      animation: shakeLogic 0.45s; 
-      border-color: var(--danger) !important; 
-      box-shadow: 0 0 0 6px rgba(255, 59, 48, 0.12) !important; 
-    }
-    
-    @keyframes shakeLogic { 
-      0%, 100% { transform: translateX(0); } 
-      25% { transform: translateX(-10px); } 
-      75% { transform: translateX(10px); } 
-    }
-
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .spin {
-      animation: spin 1s linear infinite;
-    }
-
-    /* 標題列動作群組與品牌搜尋框 */
-    .header-actions {
-      display: flex;
-      align-items: center;
       gap: 10px;
     }
 
-    .brand-search-wrap {
-      position: relative;
-      margin: 0 0 22px 0;
-    }
-
-    .brand-search-wrap i {
-      position: absolute;
-      left: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-soft);
-      width: 20px;
-      pointer-events: none;
-    }
-
-    .brand-search-input {
-      width: 100%;
-      height: 52px;
-      padding: 0 18px 0 48px;
-      background: var(--card-bg);
-      border: 1.5px solid var(--separator);
-      border-radius: 20px;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-      user-select: auto !important;
-      -webkit-user-select: auto !important;
-    }
-
-    .brand-search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
-    /* 運費與出貨規則提示卡 */
-    .rule-banner {
-      display: none;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 14px 18px;
-      margin-bottom: 22px;
-      border-radius: 20px;
-      background: rgba(255, 149, 0, 0.12);
-      border: 1.5px solid rgba(255, 149, 0, 0.28);
-      color: var(--text);
-      font-size: 0.9rem;
+    .nav-kicker {
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.45;
-    }
-
-    .rule-banner.visible {
+      color: var(--sub);
+      letter-spacing: 0.4px;
       display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .rule-banner i {
-      color: var(--warning);
-      flex-shrink: 0;
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .status-dot.offline { background: var(--orange); }
+
+    .nav-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
       margin-top: 2px;
     }
 
-    /* 品項名稱與單價 + 快捷加減控制組 */
-    .qty-meta {
-      flex: 1;
-      padding-right: 12px;
-      min-width: 0;
-    }
-
-    .qty-price {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-top: 4px;
-    }
-
-    .qty-stepper {
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .qty-step-btn {
-      width: 40px;
-      height: 44px;
-      border-radius: 14px;
-      border: 1.5px solid var(--separator);
-      background: var(--card-bg);
-      color: var(--text);
-      font-size: 1.3rem;
-      font-weight: 800;
+    .icon-pill-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--fill);
+      color: var(--blue);
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.15s ease, background 0.2s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .icon-pill-btn:active { transform: scale(0.92); opacity: 0.7; }
+
+    .primary-pill-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 18px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .primary-pill-btn:active { transform: scale(0.95); opacity: 0.85; }
+
+    .main-content {
+      flex: 1;
+      padding: 16px 16px calc(var(--tab-height) + env(safe-area-inset-bottom) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .qty-step-btn:active {
-      transform: scale(0.9);
-      background: var(--accent-soft);
-      color: var(--accent);
+    .tab-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--sep);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(env(safe-area-inset-bottom) + 6px);
     }
 
-    .qty-stepper .qty-manual-input {
-      width: 72px;
-      padding: 10px 6px;
-      font-size: 1.15rem;
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--sub);
+      padding: 2px 0;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+    .tab-btn.active { color: var(--blue); }
+    .tab-btn span.tab-label { font-size: 11px; font-weight: 600; }
+
+    .tab-icon-wrap { position: relative; display: inline-flex; }
+    .tab-badge {
+      position: absolute;
+      top: -5px;
+      right: -13px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
 
-    .section-title-row {
+    /*************************************************************************
+     * 3. iOS Core Components (Cards, Inset Grouped Lists, Pills, Segments)
+     *************************************************************************/
+    .ios-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .ios-card-pad {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 40px 0 20px 6px;
+      padding: 0 4px 7px;
     }
 
-    .section-title-row .section-title {
-      margin: 0;
-    }
-
-    .mini-link-btn {
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 0.85rem;
+    .section-label {
+      font-size: 12px;
       font-weight: 700;
+      color: var(--sub);
+      letter-spacing: 0.3px;
+    }
+
+    .section-action {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 12px 11px;
       cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .kpi-card:active { transform: scale(0.97); }
+    .kpi-title { font-size: 12px; font-weight: 600; color: var(--sub); }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; }
+    .kpi-value.orange { color: var(--orange); }
+    .kpi-value.blue { color: var(--blue); font-size: 20px; margin-top: 7px; }
+    .kpi-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+    .ios-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 52px;
+      transition: background 0.15s ease;
+    }
+    .ios-row:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 0;
+      bottom: 0;
+      height: 0.5px;
+      background: var(--sep);
+    }
+    .ios-row.clickable { cursor: pointer; }
+    .ios-row.clickable:active { background: var(--fill); }
+
+    .row-main { min-width: 0; flex: 1; }
+    .row-title { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .row-sub { font-size: 12px; color: var(--sub); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-neutral { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: 11px; }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--sub);
+      pointer-events: none;
+    }
+    .ios-search {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px 0 36px;
+      border-radius: 12px;
+      background: var(--fill);
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .ios-search:focus { box-shadow: 0 0 0 2px var(--blue-soft); }
+
+    .pill-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .filter-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: var(--card);
+      color: var(--text);
+      border: 0.5px solid var(--sep);
+      transition: all 0.15s ease;
+    }
+    .filter-pill.active {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .ios-segmented {
+      display: grid;
+      background: var(--fill);
+      padding: 2.5px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .ios-segmented.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .ios-segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .ios-seg-btn {
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+    .ios-seg-btn.active {
+      background: var(--seg-active);
+      box-shadow: var(--seg-shadow);
+    }
+
+    .info-banner {
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .info-banner.orange { background: var(--orange-soft); color: var(--orange); }
+    .info-banner.blue { background: var(--blue-soft); color: var(--blue); }
+    .info-banner.green { background: var(--green-soft); color: var(--green); }
+    .info-banner.red { background: var(--red-soft); color: var(--red); }
+
+    /*************************************************************************
+     * 4. Order Cards in Fulfillment Queue & History
+     *************************************************************************/
+    .order-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .order-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .item-chip {
       padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--fill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 2px;
+    }
+    .btn-primary-sm {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary-sm:active { opacity: 0.8; }
+    .btn-soft-sm {
+      padding: 10px 13px;
+      border-radius: 11px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-soft-sm:active { opacity: 0.7; }
+    .btn-blue-soft-sm {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /*************************************************************************
+     * 5. iOS Bottom Sheets (Order Entry, Fulfillment, Settings)
+     *************************************************************************/
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .sheet-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .ios-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      transform: translate(-50%, 104%);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 20px 20px 0 0;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.24);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ios-sheet.open { transform: translate(-50%, 0); }
+
+    .sheet-header {
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--sep);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sheet-header-btn {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--blue);
+      padding: 4px 2px;
+      min-width: 44px;
+    }
+    .sheet-header-btn.bold { font-weight: 700; text-align: right; }
+    .sheet-header-center { text-align: center; min-width: 0; flex: 1; }
+    .sheet-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sheet-sub { font-size: 12px; color: var(--sub); margin-top: 1px; }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(env(safe-area-inset-bottom) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      width: 76px;
+      flex-shrink: 0;
+    }
+    .form-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      min-width: 0;
+    }
+    .form-textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      resize: none;
+      line-height: 1.4;
+    }
+
+    .qty-item-block {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .qty-item-block:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 0;
+      bottom: 0;
+      height: 0.5px;
+      background: var(--sep);
+    }
+    .qty-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { background: var(--blue-soft); color: var(--blue); }
+    .qty-input {
+      width: 68px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--fill);
+      border: 1.5px solid transparent;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      outline: none;
+    }
+    .qty-input:focus { border-color: var(--blue); background: var(--card); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .preset-btn.clear { background: var(--fill); color: var(--sub); }
+    .preset-btn:active { opacity: 0.7; }
+
+    .sheet-cta-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .sheet-cta-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .sheet-cta-secondary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .sheet-cta-muted {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /*************************************************************************
+     * 6. Toast, Skeleton & Utilities
+     *************************************************************************/
+    .ios-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 12px);
+      left: 50%;
+      transform: translate(-50%, -110px);
+      z-index: 100;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      max-width: 92vw;
+    }
+    .ios-toast.show { transform: translate(-50%, 0); }
+    .ios-toast-inner {
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 0.5px solid var(--sep);
+      border-radius: 999px;
+      padding: 10px 18px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .skeleton-box {
+      height: 16px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--fill) 25%, var(--fill-strong) 50%, var(--fill) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    .hidden { display: none !important; }
+    .empty-state {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .line-preview {
+      background: var(--card);
+      border: 0.5px solid var(--sep);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-line;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-
-  <!-- 動態粒子背景畫布 -->
-  <canvas id="particle-canvas"></canvas>
-
-  <!-- ==========================================
-       1. 啟動歡迎頁面 (旗艦視覺)
-       ========================================== -->
-  <div id="welcome-overlay">
-    <div class="welcome-container">
-      <div class="logo-wrapper">
-        <div class="logo-glow"></div>
-        <div class="logo-bg-decor"></div>
-        <div class="logo-box">
-          <svg class="rich-cart-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
-            <rect x="9" y="8" width="4" height="4" rx="1.5" opacity="0.8"/>
-            <rect x="14" y="6" width="5" height="6" rx="1.5" opacity="0.9"/>
-            <path d="M10 5l2 2" stroke="white" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
-          </svg>
-        </div>
-      </div>
-      <h1 class="welcome-title">團購系統</h1>
-      <p class="welcome-subtitle">GROUP BUYING SYSTEM</p>
-      
-      <!-- 進入系統按鈕 -->
-      <button class="welcome-btn" onclick="enterApp()">下單 / 查詢</button>
-    </div>
-  </div>
-
-  <!-- 成功提示層 -->
-  <div class="success-overlay" id="success-overlay">
-    <div class="success-box">
-      <i data-lucide="check" size="85"></i>
-    </div>
-  </div>
-
-  <!-- 系統訊息膠囊 Toast -->
-  <div class="toast" id="toast">
-    <i data-lucide="bell-ring" size="24"></i>
-    <span id="toast-text"></span>
-  </div>
-
-  <!-- ==========================================
-       2. 主系統容器 (手勢滑動區)
-       ========================================== -->
-  <div class="main-wrapper" id="swipe-container">
-    <div class="container">
-      
-      <!-- 分頁 1: 品牌網格 (下單) -->
-      <div id="page-order" class="page active">
-        <header>
-          <h1>開始團購</h1>
-          <div class="header-actions">
-            <button class="theme-btn" id="refresh-config-btn" onclick="loadSystemConfig(true)" title="重新同步試算表">
-              <i data-lucide="refresh-cw"></i>
-            </button>
-            <button class="theme-btn" onclick="toggleTheme()" title="切換深淺模式">
-              <i data-lucide="moon"></i>
-            </button>
+  <div class="app-shell">
+    <!-- Top iOS Glass Navigation Bar -->
+    <header class="top-nav">
+      <div class="top-nav-row">
+        <div>
+          <div class="nav-kicker">
+            <span id="conn-dot" class="status-dot"></span>
+            <span id="conn-label">樂鎂 115 系統商工作台</span>
           </div>
-        </header>
-        <p id="brand-count-hint" style="color:var(--text-soft); font-weight:800; margin: 0 0 16px 8px; font-size: 0.95rem;">請點選要下單的商品品牌</p>
-        
-        <div class="brand-search-wrap">
-          <i data-lucide="search"></i>
-          <input type="text" id="brand-search" class="brand-search-input" placeholder="搜尋商品品牌（例：薑母原汁、醜饅頭）..." oninput="renderBrandGrid()">
+          <h1 id="nav-title" class="nav-title">營運總覽</h1>
         </div>
-
-        <div class="brand-grid" id="brand-grid">
-          <!-- 初始化時顯示骨架屏，等待動態載入或立即渲染 -->
-          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
-          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
-          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
-          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
-        </div>
-      </div>
-
-      <!-- 分頁 2: 查詢與紀錄 (展開卡片) -->
-      <div id="page-history" class="page">
-        <header>
-          <h1>查詢紀錄</h1>
-          <div style="font-size: 0.75rem; color: var(--text-soft); font-weight: 800;">點擊展開詳細內容</div>
-        </header>
-        
-        <div class="card" style="padding: 26px; border-radius: 40px; background:var(--card-bg); border:1.5px solid var(--separator); box-shadow:var(--shadow-md);">
-          <div class="input-box">
-            <i data-lucide="user"></i>
-            <input type="text" id="q-name" class="modern-input" placeholder="姓名">
-          </div>
-          <div class="input-box">
-            <i data-lucide="phone"></i>
-            <input type="tel" id="q-phone" class="modern-input" placeholder="手機號碼">
-          </div>
-          <button class="main-btn" onclick="searchOrders()" id="search-btn">
-            <i data-lucide="search" size="24"></i> 搜尋我的訂單
+        <div class="nav-actions">
+          <button class="icon-pill-btn" id="btn-sync" onclick="syncFromBackend(true)" title="重新同步試算表" aria-label="重新同步試算表">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button class="icon-pill-btn" onclick="openSettingsSheet()" title="設定與外觀" aria-label="設定與外觀">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="primary-pill-btn" onclick="switchTab('order')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>建單</span>
           </button>
         </div>
-        
-        <div id="results-area" style="margin-top: 36px;">
-          <!-- 預設空狀態提示區 -->
-          <div style="text-align:center; padding:60px 20px; opacity: 0.35;">
-            <i data-lucide="database-backup" size="68" style="margin-bottom: 20px;"></i>
-            <p style="font-weight:800; font-size:1.15rem; margin-top:20px;">輸入姓名或手機號碼查詢訂單</p>
+      </div>
+    </header>
+
+    <!-- Main Scroll Area -->
+    <main id="main-content" class="main-content"></main>
+
+    <!-- Bottom iOS 4-Tab Bar -->
+    <nav class="tab-bar" aria-label="主導覽列">
+      <button class="tab-btn active" id="tab-dashboard" onclick="switchTab('dashboard')">
+        <span class="tab-icon-wrap">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        </span>
+        <span class="tab-label">總覽</span>
+      </button>
+
+      <button class="tab-btn" id="tab-order" onclick="switchTab('order')">
+        <span class="tab-icon-wrap">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        </span>
+        <span class="tab-label">建單</span>
+      </button>
+
+      <button class="tab-btn" id="tab-queue" onclick="switchTab('queue')">
+        <span class="tab-icon-wrap">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          <span id="queue-badge" class="tab-badge">0</span>
+        </span>
+        <span class="tab-label">待出貨</span>
+      </button>
+
+      <button class="tab-btn" id="tab-customers" onclick="switchTab('customers')">
+        <span class="tab-icon-wrap">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span class="tab-label">客戶/查單</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- iOS Floating Toast -->
+  <div id="ios-toast" class="ios-toast">
+    <div class="ios-toast-inner">
+      <span id="toast-dot" class="status-dot"></span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- Shared Sheet Overlay -->
+  <div id="sheet-overlay" class="sheet-overlay" onclick="closeAllSheets()"></div>
+
+  <!-- SHEET 1: Wholesale Order Entry -->
+  <div id="order-sheet" class="ios-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <button class="sheet-header-btn" onclick="closeAllSheets()">取消</button>
+      <div class="sheet-header-center">
+        <div id="os-title" class="sheet-title">商品名稱</div>
+        <div id="os-subtitle" class="sheet-sub">自動寫入未出貨空白列</div>
+      </div>
+      <button class="sheet-header-btn bold" id="os-top-submit" onclick="submitNewOrder(false)">送出</button>
+    </div>
+
+    <div id="os-body" class="sheet-body">
+      <div id="os-rule-banner" class="info-banner orange hidden"></div>
+      <div id="os-threshold-banner" class="info-banner hidden"></div>
+
+      <div>
+        <div class="section-head"><span class="section-label">品項數量（支援箱數快選與手動輸入）</span></div>
+        <div id="os-items" class="ios-card"></div>
+      </div>
+
+      <div id="os-buyers-section" class="hidden">
+        <div class="section-head">
+          <span class="section-label">常客 / 分倉一鍵帶入</span>
+          <button class="section-action" onclick="clearOrderContact()">清空收件欄</button>
+        </div>
+        <div id="os-buyer-chips" class="pill-strip no-scrollbar"></div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <span class="section-label">收件與單號資訊</span>
+          <button class="section-action" onclick="clearOrderContact()">清空</button>
+        </div>
+        <div class="ios-card">
+          <div class="ios-row">
+            <label class="form-label" for="os-name">收件人</label>
+            <input id="os-name" class="form-input" type="text" placeholder="團主姓名（必填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-phone">聯絡電話</label>
+            <input id="os-phone" class="form-input" type="tel" placeholder="09xx-xxxxxx（必填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-oid">單號/倉別</label>
+            <input id="os-oid" class="form-input" type="text" placeholder="例：大雅、溪崑、L0055（選填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-address">收件地址</label>
+            <input id="os-address" class="form-input" type="text" placeholder="完整配送地址（選填）">
+          </div>
+          <div class="ios-row" style="align-items:flex-start;">
+            <label class="form-label" for="os-note" style="padding-top:3px;">備註</label>
+            <textarea id="os-note" class="form-textarea" rows="2" placeholder="收貨時段 / 急單提醒（選填）"></textarea>
           </div>
         </div>
       </div>
 
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="os-btn-primary" class="sheet-cta-primary" onclick="submitNewOrder(false)">確認建單並寫入試算表</button>
+        <button id="os-btn-continue" class="sheet-cta-secondary" onclick="submitNewOrder(true)">送出並繼續建下一筆（連續抄單）</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==========================================
-       3. 下單抽屜 (手動輸入與即時統計)
-       ========================================== -->
-  <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheets()"></div>
-  <div class="bottom-sheet" id="order-sheet">
-    <div class="sheet-handle"></div>
-    <div style="margin-bottom: 22px;">
-      <h2 id="sheet-title" style="font-size: 1.85rem; font-weight: 900;">品牌名稱</h2>
-      <p style="color:var(--accent); font-weight:800; font-size: 0.9rem; margin-top: 6px;">115年度 團購系統</p>
+  <!-- SHEET 2: 1-Tap Fulfillment Sheet -->
+  <div id="ship-sheet" class="ios-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <button class="sheet-header-btn" onclick="closeAllSheets()">關閉</button>
+      <div class="sheet-header-center">
+        <div id="ss-title" class="sheet-title">出貨作業</div>
+        <div id="ss-sub" class="sheet-sub">第 0 列</div>
+      </div>
+      <button class="sheet-header-btn bold" id="ss-top-save" onclick="saveShipment(false)">儲存</button>
     </div>
 
-    <!-- 免運 / 箱入規則橫幅（自動從試算表第 2 列同步） -->
-    <div id="sheet-rule-banner" class="rule-banner">
-      <i data-lucide="sparkles" size="18"></i>
-      <span id="sheet-rule-text"></span>
-    </div>
+    <div class="sheet-body">
+      <div id="ss-summary" class="ios-card-pad" style="display:flex; flex-direction:column; gap:6px;"></div>
 
-    <!-- 即時統計膠囊 -->
-    <div id="summary-capsule" class="summary-capsule">
-      <i data-lucide="shopping-cart" size="16"></i> 
-      <span id="summary-text">已選 0 品項</span>
-    </div>
+      <div>
+        <div class="section-head"><span class="section-label">物流與出貨資訊</span></div>
+        <div class="ios-card">
+          <div class="ios-row">
+            <label class="form-label" for="ss-date">出貨日期</label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <input id="ss-date" type="date" style="border:none; background:transparent; font-size:15px; font-weight:600; outline:none;">
+              <button class="preset-btn" onclick="setTodayShipDate()">今天</button>
+            </div>
+          </div>
 
-    <div class="section-title"><i data-lucide="edit-3" size="20"></i> 填寫品項數量</div>
-    <div id="item-fields">
-      <!-- 產品手動輸入列由 JS 動態產生 -->
-    </div>
+          <div style="padding:12px 16px; display:flex; flex-direction:column; gap:10px; position:relative;">
+            <div style="font-size:12px; font-weight:600; color:var(--sub);">貨運業者（一指切換）</div>
+            <div id="ss-carrier-seg" class="ios-segmented cols-4">
+              <button type="button" class="ios-seg-btn active" onclick="selectCarrierSeg('新竹')">新竹</button>
+              <button type="button" class="ios-seg-btn" onclick="selectCarrierSeg('大榮')">大榮</button>
+              <button type="button" class="ios-seg-btn" onclick="selectCarrierSeg('黑貓')">黑貓</button>
+              <button type="button" class="ios-seg-btn" onclick="selectCarrierSeg('其他')">其他</button>
+            </div>
+            <div id="ss-other-wrap" class="preset-row hidden">
+              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('郵局')">郵局</button>
+              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('自取')">自取</button>
+              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('親送')">親送</button>
+              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('回頭車')">回頭車</button>
+            </div>
+          </div>
 
-    <div class="section-title-row">
-      <div class="section-title"><i data-lucide="info" size="20"></i> 配送與單號資訊</div>
-      <button type="button" class="mini-link-btn" onclick="clearSavedContact()">清除常用資料</button>
-    </div>
-    <div class="input-box">
-      <i data-lucide="user"></i>
-      <input type="text" id="f-name" class="modern-input" placeholder="收件人姓名 (必填)">
-    </div>
-    <div class="input-box">
-      <i data-lucide="phone"></i>
-      <input type="tel" id="f-phone" class="modern-input" placeholder="聯絡電話 (必填)">
-    </div>
-    <div class="input-box">
-      <i data-lucide="map-pin"></i>
-      <input type="text" id="f-address" class="modern-input" placeholder="詳細收件地址 (選填)">
-    </div>
-    <div class="input-box">
-      <i data-lucide="hash"></i>
-      <input type="text" id="f-oid" class="modern-input" placeholder="系統單號 / 分倉名稱 (選填)">
-    </div>
-    <div class="input-box">
-      <i data-lucide="message-square"></i>
-      <input type="text" id="f-note" class="modern-input" placeholder="備註事項 / 收貨時段 (選填)">
-    </div>
+          <div class="ios-row" style="border-top:0.5px solid var(--sep);">
+            <label class="form-label" for="ss-track">追蹤單號</label>
+            <input id="ss-track" class="form-input" type="text" placeholder="輸入物流追蹤單號" oninput="updateLinePreview()">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="ss-oid">單號/倉別</label>
+            <input id="ss-oid" class="form-input" type="text" placeholder="修改單號（選填）" oninput="updateLinePreview()">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="ss-note">備註</label>
+            <input id="ss-note" class="form-input" type="text" placeholder="修改備註（選填）">
+          </div>
+        </div>
+      </div>
 
-    <button class="main-btn" id="submit-btn" onclick="submitNewOrder()">
-      <i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單
-    </button>
+      <div>
+        <div class="section-head"><span class="section-label">LINE 出貨通知預覽</span></div>
+        <div id="ss-line-preview" class="line-preview"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="ss-btn-copy" class="sheet-cta-primary" onclick="saveShipment(true)">儲存出貨並複製 LINE 通知</button>
+        <button id="ss-btn-only" class="sheet-cta-muted" onclick="saveShipment(false)">僅儲存更新回試算表</button>
+      </div>
+    </div>
   </div>
 
-  <!-- ==========================================
-       4. 出貨管理抽屜 (管理員專用)
-       ========================================== -->
-  <div class="bottom-sheet" id="admin-sheet">
-    <div class="sheet-handle"></div>
-    <h2 style="margin-bottom: 28px; font-weight: 900;">編輯出貨資訊</h2>
-    <input type="hidden" id="edit-brand">
-    <input type="hidden" id="edit-row">
-    
-    <div class="section-title">物流進度</div>
-    <div class="input-box">
-      <i data-lucide="calendar"></i>
-      <input type="date" id="u-date" class="modern-input">
+  <!-- SHEET 3: Connection & Appearance Settings -->
+  <div id="settings-sheet" class="ios-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-header">
+      <button class="sheet-header-btn" onclick="closeAllSheets()">完成</button>
+      <div class="sheet-header-center">
+        <div class="sheet-title">系統設定</div>
+        <div class="sheet-sub">外觀與雲端連線</div>
+      </div>
+      <span style="min-width:44px;"></span>
     </div>
-    <div class="input-box">
-      <i data-lucide="truck"></i>
-      <!-- 【已修正】物流選單文字，完整對齊試算表實際使用的所有配送方式 -->
-      <select id="u-carrier" class="modern-input" style="padding-left: 58px; -webkit-appearance: none;">
-        <option value="">選擇物流業者...</option>
-        <option value="新竹">新竹</option>
-        <option value="大榮">大榮</option>
-        <option value="黑貓">黑貓</option>
-        <option value="郵局">郵局</option>
-        <option value="自取">自取</option>
-        <option value="親送">親送</option>
-        <option value="回頭車">回頭車</option>
-      </select>
-    </div>
-    <div class="input-box">
-      <i data-lucide="barcode"></i>
-      <input type="text" id="u-track" class="modern-input" placeholder="物流追蹤單號">
-    </div>
-    
-    <div class="section-title">數據修改</div>
-    <div class="input-box">
-      <i data-lucide="hash"></i>
-      <input type="text" id="u-oid" class="modern-input" placeholder="修改單號">
-    </div>
-    <div class="input-box">
-      <i data-lucide="sticky-note"></i>
-      <input type="text" id="u-note" class="modern-input" placeholder="修改備註">
-    </div>
-    
-    <button class="main-btn" onclick="updateOrder()" id="update-btn">
-      <i data-lucide="save" size="24"></i> 儲存更新
-    </button>
-  </div>
 
-  <!-- ==========================================
-       5. 底部導覽列與虛擬鍵盤工具列
-       ========================================== -->
-  <nav class="nav">
-    <div class="nav-item active" id="nav-order" onclick="switchTab('order')">
-      <i data-lucide="layout-grid" size="28"></i>
-      <span>下單</span>
-    </div>
-    <div class="nav-item" id="nav-history" onclick="switchTab('history')">
-      <i data-lucide="file-text" size="28"></i>
-      <span>紀錄</span>
-      <span id="order-badge" class="badge" style="position:absolute; top:-6px; right:15px; background:var(--danger); color:white; font-size:0.75rem; font-weight:900; padding:3px 8px; border-radius:14px; display:none; border:2.5px solid var(--card-bg);">0</span>
-    </div>
-  </nav>
+    <div class="sheet-body">
+      <div>
+        <div class="section-head"><span class="section-label">外觀模式</span></div>
+        <div class="ios-card-pad">
+          <div id="theme-seg" class="ios-segmented cols-2">
+            <button type="button" class="ios-seg-btn" id="theme-btn-light" onclick="setTheme('light')">iOS 亮色</button>
+            <button type="button" class="ios-seg-btn" id="theme-btn-dark" onclick="setTheme('dark')">OLED 深色</button>
+          </div>
+        </div>
+      </div>
 
-  <div id="kb-toolbar" class="kb-toolbar">
-    <div style="display:flex; gap:18px;">
-      <button onclick="focusPrev()"><i data-lucide="chevron-up" style="margin-right: 4px;"></i>上一個</button>
-      <button onclick="focusNext()">下一個<i data-lucide="chevron-down" style="margin-left: 4px;"></i></button>
+      <div>
+        <div class="section-head"><span class="section-label">Google Apps Script 連線網址（GitHub Pages 專用）</span></div>
+        <div class="ios-card">
+          <div class="ios-row">
+            <span class="form-label">目前模式</span>
+            <span id="set-mode-label" style="font-size:13px; font-weight:700; color:var(--blue);">偵測中</span>
+          </div>
+          <div class="ios-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <label for="set-api-url" style="font-size:12px; font-weight:600; color:var(--sub);">GAS Web App 網址（以 /exec 結尾）</label>
+            <input id="set-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%; height:40px; padding:0 12px; border-radius:10px; background:var(--fill); border:none; outline:none; font-size:13px;">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="sheet-cta-primary" style="flex:1;" onclick="saveApiUrlAndSync()">儲存網址並連線</button>
+          <button class="sheet-cta-muted" style="width:auto; padding:13px 16px;" onclick="clearApiUrl()">清除</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head"><span class="section-label">本機快取管理</span></div>
+        <div class="ios-card">
+          <div class="ios-row clickable" onclick="clearSavedLocalBuyers()">
+            <div class="row-main">
+              <div class="row-title" style="color:var(--red);">清除本機常用收件人快取</div>
+              <div class="row-sub">不會影響 Google 試算表上的任何資料</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <button onclick="blurAll()" style="font-weight:900; color:var(--text);">完成</button>
   </div>
 
   <script>
-    /************************************************
-     * 10. 全域配置與初始化 (動態配置架構)
-     ************************************************/
-    lucide.createIcons();
+    /*************************************************************************
+     * 1. Configuration & State
+     *************************************************************************/
+    // 若固定部署於 GitHub Pages，可直接將 GAS Web App (/exec) 網址填入此處，或在介面「設定」內貼上
+    const DEFAULT_GAS_API_URL = "";
+    const STORAGE_KEYS = {
+      THEME: "gb_ios_theme_v6",
+      API_URL: "gb_gas_api_url_v6",
+      LOCAL_BUYERS: "gb_local_buyers_v6",
+      LAST_CONTACT: "gb_last_contact_v6"
+    };
 
-    // 系統變數，後續可被 dynamicSystemConfig 覆蓋
-    let dynamicSystemConfig = {};
-    let selectedBrand = "";
-    let inputsArr = [];
-    let currentTab = 'order';
-    
-    // 用於手勢滑動判斷的變數
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let isSwiping = false;
+    const DEMO_CONFIG = {
+      "薑母原汁": { items: ["薑母原汁 420ml (瓶)"], prices: [70], rule: "60瓶/箱.倍數含運.未達或無倍數出貨運費250元", boxSize: 60, freeType: "multiple", shippingFee: 250, unit: "瓶" },
+      "醜饅頭": { items: ["Ａ牛奶", "Ｂ奇亞亞麻籽黑糖", "C蔓越莓芝麻"], prices: [62, 62, 62], rule: "350克/包（10顆/包）、40以上免運、未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
+      "醜饅頭2.0": { items: ["A芋頭籤", "B南瓜 紅蘿蔔", "C桂圓 紅棗", "D起司包"], prices: [67, 67, 67, 67], rule: "350克/包（10顆/包）、40以上免運，未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
+      "醜饅頭3.0": { items: ["Ａ原味", "Ｂ黑糖"], prices: [65, 65], rule: "400克/包（5顆/包）、40包以上免運，未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
+      "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"], prices: [75, 75, 75], rule: "40包以上免運，未達運費130元", boxSize: 40, freeType: "min", shippingFee: 130, unit: "包" },
+      "樹薯": { items: ["訂購數量(包)"], prices: [60], rule: "40以上免運，未滿運費200元", boxSize: 40, freeType: "min", shippingFee: 200, unit: "包" },
+      "切塊地瓜": { items: ["A紅肉 1000g/包", "B黃肉 1000g/包", "C紫心 850g/包"], prices: [65, 65, 70], rule: "20包/箱、倍數出貨，不足&無倍數出貨，運費270元", boxSize: 20, freeType: "multiple", shippingFee: 270, unit: "包" },
+      "米香花生糖": { items: ["Ａ胚芽米(包)", "Ｂ五穀米(包)"], prices: [78, 78], rule: "箱入數48包，未達48包運費200元，48包以上免運", boxSize: 48, freeType: "min", shippingFee: 200, unit: "包" },
+      "米香花生*5種": { items: ["香菜花生", "Ａ胚芽米", "Ｂ海苔", "C蕎麥", "D小麥"], prices: [55, 55, 55, 55, 55], rule: "箱入數48包，未達48包運費200元", boxSize: 48, freeType: "min", shippingFee: 200, unit: "包" },
+      "芋頭": { items: ["訂購數量(包)"], prices: [66], rule: "40包倍數免運，不足或不足倍數補差價 $220/箱", boxSize: 40, freeType: "multiple", shippingFee: 220, unit: "包" },
+      "腐皮餅/素菜捲": { items: ["Ａ原味", "Ｂ香菜"], prices: [82, 87], rule: "小盒50-70盒免運，倍數免運，不足或無倍數 運費220元", boxSize: 50, freeType: "multiple", shippingFee: 220, unit: "盒" },
+      "黑葉蒜頭": { items: ["訂購數量(包)"], prices: [60], rule: "40/箱，不足或無倍數出貨，運費160元", boxSize: 40, freeType: "multiple", shippingFee: 160, unit: "包" }
+    };
 
-    // 實體觸覺回饋 API 封裝 (Haptic Feedback)
-    function haptic(mode = 'light') {
+    const state = {
+      activeTab: "dashboard",
+      loading: true,
+      mode: "detecting", // "gas" | "api" | "demo"
+      syncedAt: "",
+      legacyBackendWarning: false,
+      config: {},
+      unshipped: [],
+      frequentBuyers: [],
+      searchResults: null,
+      searchingHistory: false,
+      brandSearch: "",
+      queueBrandFilter: "全部",
+      queueSearch: "",
+      custSubTab: "orders",
+      custSearch: "",
+      pendingBuyerPrefill: null,
+      // Active Order Sheet state
+      orderBrand: "",
+      orderQtys: [],
+      submittingOrder: false,
+      // Active Ship Sheet state
+      shipTarget: null,
+      selectedCarrier: "新竹",
+      savingShip: false
+    };
+
+    /*************************************************************************
+     * 2. Helpers (Escape, Haptic, Toast, Clipboard, Theme, Transport)
+     *************************************************************************/
+    function esc(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function haptic(mode) {
       if (!navigator.vibrate) return;
-      if (mode === 'light') {
-        navigator.vibrate(15);
-      } else if (mode === 'heavy') {
-        navigator.vibrate([25, 55, 25]);
+      navigator.vibrate(mode === "heavy" ? [18, 40, 18] : 12);
+    }
+
+    function showToast(msg, isError) {
+      const el = document.getElementById("ios-toast");
+      const dot = document.getElementById("toast-dot");
+      document.getElementById("toast-text").textContent = msg;
+      dot.style.background = isError ? "var(--red)" : "var(--green)";
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), isError ? 3800 : 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
       }
     }
 
-    // 進入系統：淡出歡迎畫面
-    function enterApp() { 
-      haptic(); 
-      document.getElementById('welcome-overlay').classList.add('fade-out'); 
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(successMsg);
     }
 
-    // 切換深淺模式 (Dark Mode Toggle)
-    function toggleTheme() {
-      const isDark = document.body.getAttribute('data-theme') === 'dark';
-      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
-      lucide.createIcons(); 
-      haptic();
-    }
-
-    /************************************************
-     * 11. 手勢導航控制 (方案 2: 防誤觸邏輯)
-     ************************************************/
-    const swipeContainer = document.getElementById('swipe-container');
-    
-    swipeContainer.addEventListener('touchstart', e => {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      isSwiping = true;
-    }, {passive: true});
-
-    swipeContainer.addEventListener('touchend', e => {
-      if (!isSwiping) return;
-      const deltaX = touchStartX - e.changedTouches[0].clientX;
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-      
-      // 確保水平位移大於垂直位移 (防止在滾動頁面時意外切換)
-      // 且位移距離超過 130px 才觸發
-      if (Math.abs(deltaX) > 130 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX > 0 && currentTab === 'order') {
-          switchTab('history');
-        } else if (deltaX < 0 && currentTab === 'history') {
-          switchTab('order');
-        }
-      }
-      isSwiping = false;
-    }, {passive: true});
-
-    function switchTab(tab) {
-      if (tab === currentTab) return;
-      haptic();
-      
-      const next = document.getElementById(`page-${tab}`);
-      const prev = document.getElementById(`page-${currentTab}`);
-      
-      // 更新底部導覽列 UI
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      document.getElementById(`nav-${tab}`).classList.add('active');
-
-      // 執行滑動轉場動畫
-      prev.classList.add(tab === 'history' ? 'slide-left-exit' : 'slide-right-exit');
-      
-      setTimeout(() => {
-        prev.classList.remove('active', 'slide-left-exit', 'slide-right-exit');
-        prev.style.display = ''; // 【重要修復】清除舊狀態，防止頁面重疊
-        
-        next.style.display = 'block';
-        next.classList.remove('slide-left-exit', 'slide-right-exit');
-        
-        // 延遲一點點加上 active 確保 opacity 動畫生效
-        setTimeout(() => {
-          next.classList.add('active');
-        }, 50);
-      }, 450);
-
-      currentTab = tab;
-      
-      // 切換分頁時收起虛擬鍵盤工具列
-      document.getElementById('kb-toolbar').classList.remove('visible');
-    }
-
-    /************************************************
-     * 12. 品牌與下單邏輯 (動態連動試算表 + 優化新增體驗)
-     ************************************************/
-    // 若將前端獨立部署在外部雲端網址（如 GitHub Pages），可在此填入 GAS Web App 網址 (/exec)
-    // 若直接從 Google Apps Script Web App 開啟，留空即可自動使用 google.script.run
-    const GAS_API_URL = "";
-    const CONTACT_STORAGE_KEY = "gb_saved_contact_v1";
-    let lastQueriedOrders = [];
-
-    function escapeHtml(str) {
-      return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function saveContactInfo(name, phone, address) {
+    function getApiUrl() {
       try {
-        localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify({ name, phone, address }));
-      } catch (e) {}
+        return (localStorage.getItem(STORAGE_KEYS.API_URL) || DEFAULT_GAS_API_URL || "").trim();
+      } catch (e) {
+        return DEFAULT_GAS_API_URL;
+      }
     }
 
-    function restoreContactInfo() {
+    function detectTransportMode() {
+      if (typeof google !== "undefined" && google.script && google.script.run) return "gas";
+      if (getApiUrl()) return "api";
+      return "demo";
+    }
+
+    function setTheme(theme) {
+      const t = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#000000" : "#F2F2F7");
+      try { localStorage.setItem(STORAGE_KEYS.THEME, t); } catch (e) {}
+      const lightBtn = document.getElementById("theme-btn-light");
+      const darkBtn = document.getElementById("theme-btn-dark");
+      if (lightBtn && darkBtn) {
+        lightBtn.classList.toggle("active", t === "light");
+        darkBtn.classList.toggle("active", t === "dark");
+      }
+    }
+
+    function getLocalBuyers() {
       try {
-        const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved.name && !document.getElementById('f-name').value) {
-          document.getElementById('f-name').value = saved.name;
-        }
-        if (saved.phone && !document.getElementById('f-phone').value) {
-          document.getElementById('f-phone').value = saved.phone;
-        }
-        if (saved.address && !document.getElementById('f-address').value) {
-          document.getElementById('f-address').value = saved.address;
-        }
-        if (saved.name && !document.getElementById('q-name').value) {
-          document.getElementById('q-name').value = saved.name;
-        }
-        if (saved.phone && !document.getElementById('q-phone').value) {
-          document.getElementById('q-phone').value = saved.phone;
-        }
-      } catch (e) {}
+        const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_BUYERS);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
     }
 
-    function clearSavedContact() {
-      haptic();
-      try { localStorage.removeItem(CONTACT_STORAGE_KEY); } catch (e) {}
-      ['f-name', 'f-phone', 'f-address'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      showToast("已清除常用收件資料");
-    }
-
-    function loadSystemConfig(isManualRefresh = false) {
-      const refreshBtn = document.getElementById('refresh-config-btn');
-      if (refreshBtn && isManualRefresh) {
-        haptic();
-        refreshBtn.disabled = true;
-        refreshBtn.innerHTML = `<i data-lucide="loader-2" class="spin"></i>`;
-        lucide.createIcons();
-      }
-
-      const finishRefreshUI = () => {
-        if (refreshBtn && isManualRefresh) {
-          refreshBtn.disabled = false;
-          refreshBtn.innerHTML = `<i data-lucide="refresh-cw"></i>`;
-          lucide.createIcons();
-        }
-      };
-
-      const onConfigLoaded = (parsed) => {
-        dynamicSystemConfig = parsed || {};
-        renderBrandGrid();
-        finishRefreshUI();
-        if (isManualRefresh) {
-          showToast(`已同步最新商品（共 ${Object.keys(dynamicSystemConfig).length} 項）`);
-        }
-      };
-
-      const onConfigError = (err) => {
-        console.error("配置載入失敗", err);
-        finishRefreshUI();
-        document.getElementById('brand-grid').innerHTML = `<p style="color:var(--danger); padding: 20px; grid-column: 1 / -1; font-weight: 700;">載入失敗，請點擊右上角重新整理</p>`;
-        if (isManualRefresh) showToast("同步失敗，請稍後再試");
-      };
-
-      // 模式 1：執行於 Google Apps Script Web App 內
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(res => {
-            try {
-              onConfigLoaded(typeof res === 'string' ? JSON.parse(res) : res);
-            } catch (e) {
-              onConfigError(e);
-            }
-          })
-          .withFailureHandler(onConfigError)
-          .getSystemConfig();
-        return;
-      }
-
-      // 模式 2：獨立雲端網址透過 GAS Web App JSON API 呼叫
-      if (GAS_API_URL) {
-        fetch(`${GAS_API_URL}?api=config`)
-          .then(r => r.json())
-          .then(onConfigLoaded)
-          .catch(onConfigError);
-        return;
-      }
-
-      // 模式 3：本地預覽模擬資料（與目前試算表 12 張未隱藏商品表對齊）
-      console.log("Local preview mode: loading mock config");
-      setTimeout(() => {
-        onConfigLoaded({
-          "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"], prices: [75, 75, 75], rule: "" },
-          "醜饅頭": { items: ["Ａ牛奶", "Ｂ奇亞亞麻籽黑糖", "C蔓越莓芝麻"], prices: [62, 62, 62], rule: "350克/包（10顆/包）、40以上免運、未達補運220元" },
-          "醜饅頭2.0": { items: ["A芋頭籤", "B南瓜 紅蘿蔔", "C桂圓 紅棗", "D起司包"], prices: [67, 67, 67, 67], rule: "350克/包（10顆/包）、40以上免運，未達補運220元" },
-          "米香花生糖": { items: ["Ａ胚芽米(包)", "Ｂ五穀米(包)"], prices: [78, 78], rule: "箱入數48包，未達48包運費200元，48包以上免運" },
-          "芋頭": { items: ["訂購數量(包)"], prices: [66], rule: "40包倍數免運，不足或不足倍數補差價 $220/箱" },
-          "腐皮餅/素菜捲": { items: ["Ａ原味", "Ｂ香菜"], prices: [82, 87], rule: "小盒50-70盒免運，倍數免運，不足或無倍數 運費220元" },
-          "黑葉蒜頭": { items: ["訂購數量(包)"], prices: [60], rule: "40/箱，不足或無倍數出貨，運費160元" },
-          "切塊地瓜": { items: ["A紅肉 1000g/包", "B黃肉 1000g/包", "C紫心 850g/包"], prices: [65, 65, 70], rule: "20包/箱、倍數出貨，不足&無倍數出貨，運費270元" },
-          "樹薯": { items: ["訂購數量(包)"], prices: [60], rule: "40以上免運，未滿運費200元、數量40以上一包60元" },
-          "米香花生*5種": { items: ["香菜花生", "Ａ胚芽米", "Ｂ海苔", "C蕎麥", "D小麥"], prices: [55, 55, 55, 55, 55], rule: "箱入數48包，未達48包運費200元" },
-          "薑母原汁": { items: ["薑母原汁 420ml (瓶)"], prices: [70], rule: "60瓶/箱.倍數含運.未達或無倍數出貨運費250元" },
-          "醜饅頭3.0": { items: ["Ａ原味", "Ｂ黑糖"], prices: [65, 65], rule: "400克/包（5顆/包）、40包以上免運，未達補運220元" }
+    function rememberLocalBuyer(buyer) {
+      if (!buyer || !buyer.name) return;
+      try {
+        const list = getLocalBuyers();
+        const key = (buyer.phone || "").replace(/[\s-]/g, "") + "|" + (buyer.oid || buyer.address || "").slice(0, 10);
+        const label = buyer.oid ? `${buyer.name} · ${buyer.oid}` : buyer.name;
+        const filtered = list.filter(x => x.key !== key);
+        filtered.unshift({
+          key,
+          label,
+          name: buyer.name,
+          phone: buyer.phone || "",
+          oid: buyer.oid || "",
+          address: buyer.address || "",
+          note: buyer.note || "",
+          orderCount: 1
         });
-      }, 600);
+        localStorage.setItem(STORAGE_KEYS.LOCAL_BUYERS, JSON.stringify(filtered.slice(0, 20)));
+        localStorage.setItem(STORAGE_KEYS.LAST_CONTACT, JSON.stringify(buyer));
+      } catch (e) {}
     }
 
-    function renderBrandGrid() {
-      const grid = document.getElementById('brand-grid');
-      const searchEl = document.getElementById('brand-search');
-      const keyword = searchEl ? searchEl.value.trim().toLowerCase() : "";
-      const allBrands = Object.keys(dynamicSystemConfig);
-      const filtered = keyword
-        ? allBrands.filter(b => {
-            const items = (dynamicSystemConfig[b].items || []).join(" ").toLowerCase();
-            return b.toLowerCase().includes(keyword) || items.includes(keyword);
-          })
-        : allBrands;
-
-      const hint = document.getElementById('brand-count-hint');
-      if (hint) {
-        hint.innerText = keyword
-          ? `符合「${keyword}」的商品：${filtered.length} / ${allBrands.length}`
-          : `請點選要下單的商品品牌（目前開放 ${allBrands.length} 項）`;
-      }
-
-      grid.innerHTML = "";
-      if (filtered.length === 0) {
-        grid.innerHTML = `<p style="color:var(--text-soft); padding: 30px 10px; grid-column: 1 / -1; text-align:center; font-weight:700;">查無相符的商品品牌</p>`;
-        return;
-      }
-
-      filtered.forEach(brand => {
-        const cfg = dynamicSystemConfig[brand] || {};
-        const itemNames = cfg.items || [];
-        const card = document.createElement('div');
-        card.className = 'brand-card';
-        card.innerHTML = `
-          <div class="brand-icon"><i data-lucide="package" size="26"></i></div>
-          <div class="brand-name">${escapeHtml(brand)}</div>
-          <div class="brand-tag">${itemNames.length === 1 ? '單一品項' : `${itemNames.length} 品項可用`}</div>
-        `;
-        card.onclick = () => openOrderSheet(brand);
-        grid.appendChild(card);
-      });
-
-      lucide.createIcons();
+    function getMergedFrequentBuyers() {
+      const seen = new Set();
+      const out = [];
+      const add = (b) => {
+        const k = ((b.phone || "").replace(/[\s-]/g, "") || b.name) + "|" + (b.oid || (b.address || "").slice(0, 8));
+        if (seen.has(k)) return;
+        seen.add(k);
+        out.push(b);
+      };
+      (state.frequentBuyers || []).forEach(add);
+      getLocalBuyers().forEach(add);
+      return out;
     }
 
-    function openOrderSheet(brand) {
-      haptic();
-      selectedBrand = brand;
-      const cfg = dynamicSystemConfig[brand] || { items: [], prices: [], rule: "" };
-      document.getElementById('sheet-title').innerText = brand;
+    function parseRuleFallback(brandCfg) {
+      const txt = String(brandCfg.rule || "");
+      const itemsStr = (brandCfg.items || []).join(" ");
+      let unit = brandCfg.unit || "包";
+      if (!brandCfg.unit) {
+        if (txt.includes("瓶") || itemsStr.includes("瓶") || itemsStr.includes("ml")) unit = "瓶";
+        else if (txt.includes("盒")) unit = "盒";
+        else if (txt.includes("罐") || itemsStr.includes("罐")) unit = "罐";
+      }
+      let boxSize = brandCfg.boxSize || 40;
+      if (!brandCfg.boxSize) {
+        const m = txt.match(/箱入數\s*(\d+)/) || txt.match(/(\d+)\s*[包瓶盒罐]?\s*\/\s*箱/) || txt.match(/(\d+)\s*[包瓶盒罐]?\s*以上免運/) || txt.match(/小盒\s*(\d+)/);
+        if (m) boxSize = Number(m[1]) || 40;
+      }
+      const freeType = brandCfg.freeType || (txt.includes("倍數") ? "multiple" : "min");
+      let shippingFee = brandCfg.shippingFee || 220;
+      if (!brandCfg.shippingFee) {
+        const mf = txt.match(/(?:運費|補運|補差價|未達)[^0-9]{0,6}\$?\s*(\d{2,4})/);
+        if (mf) shippingFee = Number(mf[1]) || 220;
+      }
+      return { ...brandCfg, unit, boxSize, freeType, shippingFee };
+    }
 
-      // 顯示該工作表第 2 列的運費/箱入規則
-      const ruleBanner = document.getElementById('sheet-rule-banner');
-      const ruleText = document.getElementById('sheet-rule-text');
-      if (cfg.rule) {
-        ruleText.innerText = cfg.rule;
-        ruleBanner.classList.add('visible');
+    /*************************************************************************
+     * 3. Backend Synchronization (Bootstrap / Submit / Search / Ship)
+     *************************************************************************/
+    function updateConnectionHeader() {
+      const dot = document.getElementById("conn-dot");
+      const label = document.getElementById("conn-label");
+      if (state.mode === "gas") {
+        dot.classList.remove("offline");
+        label.textContent = state.syncedAt ? `GAS 即時連線 · ${state.syncedAt}` : "GAS 即時連線";
+      } else if (state.mode === "api") {
+        dot.classList.remove("offline");
+        label.textContent = state.syncedAt ? `雲端 API 連線 · ${state.syncedAt}` : "雲端 API 連線";
       } else {
-        ruleBanner.classList.remove('visible');
+        dot.classList.add("offline");
+        label.textContent = "離線示範模式 · 點設定填入後端網址";
       }
+    }
 
-      const fields = document.getElementById('item-fields');
-      fields.innerHTML = "";
-
-      const itemNames = cfg.items || [];
-      const prices = cfg.prices || [];
-
-      itemNames.forEach((name, idx) => {
-        const unitPrice = prices[idx];
-        const priceHtml = (typeof unitPrice === 'number' && unitPrice > 0)
-          ? `<span class="qty-price">參考單價 $${unitPrice}</span>`
-          : '';
-        fields.innerHTML += `
-          <div class="qty-row">
-            <div class="qty-meta">
-              <span class="qty-label">${escapeHtml(name)}</span>
-              ${priceHtml}
-            </div>
-            <div class="qty-stepper">
-              <button type="button" class="qty-step-btn" onclick="adjustQty(${idx}, -1)" aria-label="減少">−</button>
-              <input type="number" 
-                     id="qty-input-${idx}" 
-                     class="qty-manual-input" 
-                     value="0" 
-                     min="0" 
-                     inputmode="numeric" 
-                     oninput="updateOrderSummary()" 
-                     onclick="this.select()">
-              <button type="button" class="qty-step-btn" onclick="adjustQty(${idx}, 1)" aria-label="增加">+</button>
-            </div>
-          </div>
-        `;
+    function normalizeConfigMap(rawCfg) {
+      const out = {};
+      Object.keys(rawCfg || {}).forEach(k => {
+        out[k] = parseRuleFallback(rawCfg[k] || { items: [] });
       });
-
-      // 自動帶入常用聯絡人資料（僅在欄位空白時補上）
-      restoreContactInfo();
-
-      document.getElementById('sheet-overlay').classList.add('visible');
-      document.getElementById('order-sheet').classList.add('visible');
-      document.getElementById('order-sheet').scrollTop = 0;
-
-      updateOrderSummary();
-      refreshInputsList();
-      lucide.createIcons();
+      return out;
     }
 
-    function adjustQty(idx, delta) {
-      const inp = document.getElementById(`qty-input-${idx}`);
-      if (!inp) return;
-      const cur = parseInt(inp.value, 10) || 0;
-      const next = Math.max(0, cur + delta);
-      inp.value = next;
-      haptic();
-      updateOrderSummary();
-    }
+    function syncFromBackend(isManual) {
+      state.mode = detectTransportMode();
+      state.loading = true;
+      updateConnectionHeader();
 
-    // 方案 1: 即時統計邏輯更新（含金額預估）
-    function updateOrderSummary() {
-      const cfg = dynamicSystemConfig[selectedBrand] || { prices: [] };
-      const prices = cfg.prices || [];
-      const inputs = document.querySelectorAll('.qty-manual-input');
-      let typeCount = 0;
-      let totalCount = 0;
-      let estAmount = 0;
-      let hasPrice = false;
+      const syncBtn = document.getElementById("btn-sync");
+      if (syncBtn) syncBtn.querySelector("svg").classList.add("spin");
+      if (!isManual) renderCurrentTab();
 
-      inputs.forEach((inp, idx) => {
-        const v = Math.max(0, parseInt(inp.value, 10) || 0);
-        if (v > 0) {
-          typeCount++;
-          totalCount += v;
-          if (typeof prices[idx] === 'number' && prices[idx] > 0) {
-            estAmount += v * prices[idx];
-            hasPrice = true;
-          }
-        }
-      });
-
-      const capsule = document.getElementById('summary-capsule');
-      const text = document.getElementById('summary-text');
-
-      if (totalCount > 0) {
-        capsule.classList.add('active');
-        const pricePart = hasPrice ? `｜商品小計約 $${estAmount.toLocaleString()}` : '';
-        text.innerText = `選購 ${typeCount} 品項，共 ${totalCount} 件${pricePart}`;
-      } else {
-        capsule.classList.remove('active');
-      }
-    }
-
-    function closeSheets() {
-      document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('visible'));
-      document.getElementById('sheet-overlay').classList.remove('visible');
-      document.getElementById('kb-toolbar').classList.remove('visible');
-    }
-
-    /************************************************
-     * 13. 後端 GS 下單邏輯對接
-     ************************************************/
-    function showToast(msg, isLong = false) {
-      const t = document.getElementById('toast');
-      document.getElementById('toast-text').innerText = msg;
-      t.classList.add('show');
-      setTimeout(() => {
-        t.classList.remove('show');
-      }, isLong ? 5000 : 3500);
-    }
-
-    function submitNewOrder() {
-      const name = document.getElementById('f-name').value.trim();
-      const phone = document.getElementById('f-phone').value.trim();
-      const address = document.getElementById('f-address').value.trim();
-
-      // 嚴謹的錯誤防呆與震動提醒
-      if (!name) {
-        shake('f-name');
-        return showToast("請填寫收件人姓名");
-      }
-      if (phone.replace(/[\s\-()（）]/g, '').length < 8) {
-        shake('f-phone');
-        return showToast("聯絡電話格式不正確");
-      }
-
-      const itemNames = (dynamicSystemConfig[selectedBrand] && dynamicSystemConfig[selectedBrand].items) || [];
-      const counts = itemNames.map((_, idx) => Math.max(0, parseInt(document.getElementById(`qty-input-${idx}`).value, 10) || 0));
-
-      if (counts.every(v => v === 0)) {
-        return showToast("請至少輸入一項產品數量");
-      }
-
-      haptic('heavy');
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="spin"></i> 正在同步至雲端試算表...`;
-      lucide.createIcons();
-
-      const data = {
-        brand: selectedBrand,
-        name: name,
-        phone: phone,
-        address: address,
-        orderId: document.getElementById('f-oid').value.trim(),
-        note: document.getElementById('f-note').value.trim(),
-        items: counts
+      const finish = () => {
+        state.loading = false;
+        if (syncBtn) syncBtn.querySelector("svg").classList.remove("spin");
+        updateConnectionHeader();
+        updateBadges();
+        renderCurrentTab();
       };
 
-      const resetBtn = () => {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單`;
-        lucide.createIcons();
-      };
-
-      const onSuccess = (res) => {
-        if (res && res.result === 'success') {
-          saveContactInfo(name, phone, address);
-          const rowHint = res.rowNum ? `（已寫入第 ${res.rowNum} 列）` : '';
-          showSuccess(`${selectedBrand} 下單成功${rowHint}`);
-        } else {
-          showToast("上傳失敗：" + ((res && res.message) || "未知錯誤"), true);
-          resetBtn();
+      const applyBootstrap = (res) => {
+        state.legacyBackendWarning = false;
+        state.config = normalizeConfigMap(res.config || {});
+        state.unshipped = Array.isArray(res.unshipped) ? res.unshipped : [];
+        state.frequentBuyers = Array.isArray(res.frequentBuyers) ? res.frequentBuyers : [];
+        state.syncedAt = res.syncedAt || new Date().toTimeString().slice(0, 8);
+        finish();
+        if (isManual) {
+          showToast(`已同步 ${Object.keys(state.config).length} 項商品・${state.unshipped.length} 筆待出貨`);
         }
       };
 
       const onError = (err) => {
-        showToast("系統錯誤：" + ((err && err.message) || String(err)), true);
-        resetBtn();
+        console.error("Sync error:", err);
+        finish();
+        showToast("同步失敗：" + ((err && err.message) || "請檢查網路或 GAS 網址"), true);
       };
 
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(onSuccess)
-          .withFailureHandler(onError)
-          .submitOrder(data);
+      if (state.mode === "gas") {
+        const runner = google.script.run;
+        // 優先呼叫 v6.0 getOperatorBootstrap；若後端尚未升級則自動降級呼叫 getSystemConfig
+        if (typeof runner.getOperatorBootstrap === "function") {
+          runner
+            .withSuccessHandler(applyBootstrap)
+            .withFailureHandler(() => {
+              google.script.run
+                .withSuccessHandler(cfgStr => {
+                  state.legacyBackendWarning = true;
+                  state.config = normalizeConfigMap(typeof cfgStr === "string" ? JSON.parse(cfgStr) : cfgStr);
+                  state.syncedAt = new Date().toTimeString().slice(0, 8);
+                  finish();
+                })
+                .withFailureHandler(onError)
+                .getSystemConfig();
+            })
+            .getOperatorBootstrap();
+        } else {
+          runner
+            .withSuccessHandler(cfgStr => {
+              state.legacyBackendWarning = true;
+              state.config = normalizeConfigMap(typeof cfgStr === "string" ? JSON.parse(cfgStr) : cfgStr);
+              state.syncedAt = new Date().toTimeString().slice(0, 8);
+              finish();
+            })
+            .withFailureHandler(onError)
+            .getSystemConfig();
+        }
         return;
       }
 
-      if (GAS_API_URL) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'submitOrder', data })
-        })
-          .then(r => r.json())
-          .then(onSuccess)
+      if (state.mode === "api") {
+        fetch(`${getApiUrl()}?api=bootstrap`)
+          .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+          })
+          .then(data => {
+            if (data && data.config) {
+              applyBootstrap(data);
+            } else {
+              // 向下相容舊版 ?api=config
+              state.legacyBackendWarning = true;
+              state.config = normalizeConfigMap(data);
+              state.syncedAt = new Date().toTimeString().slice(0, 8);
+              finish();
+            }
+          })
           .catch(onError);
         return;
       }
 
-      console.log("Mock submission payload:", data);
-      setTimeout(() => { onSuccess({ result: 'success', rowNum: 24 }); }, 1000);
-    }
-
-    function showSuccess(toastMsg) {
-      haptic('heavy');
-      document.getElementById('success-overlay').classList.add('show');
-      if (toastMsg) showToast(toastMsg, true);
-
+      // 離線示範模式（未連線 GAS 時仍可完整操作 UI）
       setTimeout(() => {
-        document.getElementById('success-overlay').classList.remove('show');
-        closeSheets();
-        resetOrderForm();
-      }, 1600);
+        state.config = normalizeConfigMap(DEMO_CONFIG);
+        if (state.unshipped.length === 0) {
+          state.unshipped = [
+            { brand: "薑母原汁", rowNum: 24, date: "12/11", orderId: "示範分倉", customer: "範例團主", phone: "0900-000000", address: "（示範資料：請於右上角設定填入 GAS Web App 網址連線真實試算表）", note: "平日 09:00-18:00 收貨", items: [{ name: "薑母原汁 420ml (瓶)", qty: 60 }], totalQty: 60, amount: 4200, unit: "瓶", shippedDate: "", carrier: "", tracking: "", status: "未出貨" }
+          ];
+        }
+        state.syncedAt = "示範";
+        finish();
+        if (isManual) showToast("目前為離線示範模式，請點右上設定填入 GAS 網址");
+      }, 250);
     }
 
-    function resetOrderForm() {
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單`;
-
-      // 清空本次單號與備註，保留常用姓名/電話/地址方便續訂下一商品
-      ['f-oid', 'f-note'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
+    function apiSubmitOrder(payload) {
+      return new Promise((resolve, reject) => {
+        if (state.mode === "gas") {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).submitOrder(payload);
+        } else if (state.mode === "api") {
+          fetch(getApiUrl(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "submitOrder", data: payload })
+          }).then(r => r.json()).then(resolve).catch(reject);
+        } else {
+          // Demo local write
+          const cfg = state.config[payload.brand] || { items: [], prices: [], unit: "件" };
+          const totalQty = payload.items.reduce((a, b) => a + b, 0);
+          const sub = payload.items.reduce((s, q, i) => s + q * (cfg.prices[i] || 0), 0);
+          setTimeout(() => resolve({
+            result: "success",
+            brand: payload.brand,
+            rowNum: Math.floor(Math.random() * 20) + 25,
+            totalQty,
+            amount: sub,
+            order: {
+              brand: payload.brand,
+              rowNum: Math.floor(Math.random() * 20) + 25,
+              date: new Date().getMonth() + 1 + "/" + new Date().getDate(),
+              orderId: payload.orderId,
+              customer: payload.name,
+              phone: payload.phone,
+              address: payload.address,
+              note: payload.note,
+              items: cfg.items.map((n, i) => ({ name: n, qty: payload.items[i] })).filter(it => it.qty > 0),
+              totalQty,
+              amount: sub,
+              unit: cfg.unit || "件",
+              shippedDate: "",
+              carrier: "",
+              tracking: "",
+              status: "未出貨"
+            }
+          }), 350);
+        }
       });
-      document.querySelectorAll('.qty-manual-input').forEach(inp => { inp.value = "0"; });
-      updateOrderSummary();
-      lucide.createIcons();
     }
 
-    /************************************************
-     * 14. 紀錄查詢與手風琴展開 (方案 5)
-     ************************************************/
-    function searchOrders() {
-      const n = document.getElementById('q-name').value.trim();
-      const p = document.getElementById('q-phone').value.trim();
+    function apiUpdateShipping(args) {
+      return new Promise((resolve, reject) => {
+        if (state.mode === "gas") {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .updateShippingInfo(args.brand, args.rowNum, args.shippedDate, args.carrier, args.tracking, args.orderId, args.note);
+        } else if (state.mode === "api") {
+          fetch(getApiUrl(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "updateShippingInfo", ...args })
+          }).then(r => r.json()).then(resolve).catch(reject);
+        } else {
+          setTimeout(() => resolve({ result: "success", status: (args.shippedDate || args.tracking) ? "已出貨" : "未出貨" }), 250);
+        }
+      });
+    }
 
-      if (!n && !p) {
-        return showToast("請輸入姓名或電話來檢索紀錄");
+    function apiQueryOrders(keyword) {
+      return new Promise((resolve, reject) => {
+        if (state.mode === "gas") {
+          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).queryMyOrders(keyword, "");
+        } else if (state.mode === "api") {
+          fetch(`${getApiUrl()}?api=orders&q=${encodeURIComponent(keyword)}`)
+            .then(r => r.json())
+            .then(res => resolve(res.orders || []))
+            .catch(reject);
+        } else {
+          const kw = keyword.toLowerCase();
+          const matched = state.unshipped.filter(o =>
+            [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw)
+          );
+          setTimeout(() => resolve(matched), 200);
+        }
+      });
+    }
+
+    /*************************************************************************
+     * 4. Navigation & Tab Rendering
+     *************************************************************************/
+    function updateBadges() {
+      const cnt = state.unshipped.length;
+      const el = document.getElementById("queue-badge");
+      if (cnt > 0) {
+        el.textContent = cnt > 99 ? "99+" : String(cnt);
+        el.style.display = "flex";
+      } else {
+        el.style.display = "none";
       }
+    }
 
-      haptic();
-      const resArea = document.getElementById('results-area');
+    function switchTab(tab) {
+      if (state.activeTab !== tab) haptic();
+      state.activeTab = tab;
+      const titles = {
+        dashboard: "營運總覽",
+        order: "快速建單",
+        queue: "待出貨佇列",
+        customers: "客戶與查單"
+      };
+      document.getElementById("nav-title").textContent = titles[tab];
+      ["dashboard", "order", "queue", "customers"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
 
-      resArea.innerHTML = `
-        <div class="skeleton-card">
-          <div class="skeleton" style="width:40%"></div>
-          <div class="skeleton" style="width:90%"></div>
-          <div class="skeleton" style="width:65%"></div>
+    function renderLoadingSkeleton() {
+      return `
+        <div class="kpi-grid">
+          <div class="ios-card-pad"><div class="skeleton-box" style="width:60%; margin-bottom:10px;"></div><div class="skeleton-box" style="height:26px; width:45%;"></div></div>
+          <div class="ios-card-pad"><div class="skeleton-box" style="width:60%; margin-bottom:10px;"></div><div class="skeleton-box" style="height:26px; width:55%;"></div></div>
+          <div class="ios-card-pad"><div class="skeleton-box" style="width:60%; margin-bottom:10px;"></div><div class="skeleton-box" style="height:26px; width:50%;"></div></div>
         </div>
-        <div class="skeleton-card">
-          <div class="skeleton" style="width:30%"></div>
-          <div class="skeleton" style="width:80%"></div>
+        <div class="ios-card-pad" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="skeleton-box" style="width:45%;"></div>
+          <div class="skeleton-box" style="width:92%;"></div>
+          <div class="skeleton-box" style="width:80%;"></div>
+          <div class="skeleton-box" style="width:88%;"></div>
         </div>
       `;
-
-      const renderOrders = (orders) => {
-        lastQueriedOrders = Array.isArray(orders) ? orders : [];
-        if (lastQueriedOrders.length === 0) {
-          resArea.innerHTML = `<div style="text-align:center; padding:60px 20px; opacity:0.4;"><i data-lucide="search-x" size="56"></i><p style="font-weight:800; margin-top:16px;">查無相關訂單紀錄</p></div>`;
-          document.getElementById('order-badge').style.display = "none";
-          lucide.createIcons();
-          return;
-        }
-
-        let html = "";
-        let unshippedCount = 0;
-
-        lastQueriedOrders.forEach((o, idx) => {
-          if (o.status === '未出貨') unshippedCount++;
-
-          let itH = "";
-          (o.items || []).forEach(it => {
-            if (it.qty > 0) {
-              itH += `<div class="record-item-row"><span>${escapeHtml(it.name)}</span><span>${it.qty} 件</span></div>`;
-            }
-          });
-
-          const amountRow = (typeof o.amount === 'number' && !isNaN(o.amount))
-            ? `<div class="record-item-row"><span>應收貨款</span><span>$${o.amount.toLocaleString()}</span></div>`
-            : "";
-
-          const shipInfo = (o.shippedDate || o.carrier || o.tracking)
-            ? `<div style="margin-top: 15px; padding: 14px; background: var(--accent-soft); border-radius: 16px; color: var(--accent); font-size: 0.85rem; font-weight: 800;"><i data-lucide="truck" size="16" style="display:inline; vertical-align:middle; margin-right:6px;"></i>${escapeHtml(o.carrier || '物流')} • ${escapeHtml(o.shippedDate || '日期未定')} • 單號: ${escapeHtml(o.tracking || '無')}</div>`
-            : "";
-
-          const safeNote = escapeHtml(o.note || '無').replace(/\n/g, '<br>');
-
-          html += `
-            <div class="record-card" onclick="toggleExpand(this)">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-weight:900; font-size:1.2rem;">${escapeHtml(o.brand)}</span>
-                <span class="status-badge ${o.status === '已出貨' ? 'shipped' : 'unshipped'}">${escapeHtml(o.status)}</span>
-              </div>
-              <div style="margin-top:10px; font-size:0.85rem; font-weight:700; color:var(--text-soft);">
-                📅 訂購日: ${escapeHtml(o.date || '未填')} | 📦 合計: ${o.totalQty}件
-              </div>
-              
-              <div class="expand-details">
-                <div class="record-items">
-                  ${itH}
-                  <div class="record-item-row record-total">
-                    <span>小計數量</span>
-                    <span>${o.totalQty} 件</span>
-                  </div>
-                  ${amountRow}
-                </div>
-                
-                <div style="font-size:0.85rem; color:var(--text-soft); font-weight:600; line-height:1.6; padding:0 4px;">
-                  📍 收件地址: ${escapeHtml(o.address || '未填寫')}<br>
-                  🧾 系統單號: ${escapeHtml(o.orderId || '尚未編號')}<br>
-                  📝 備註事項: ${safeNote}
-                </div>
-                
-                ${shipInfo}
-                
-                <button class="main-btn" 
-                        onclick="openAdminSheetByIndex(${idx}); event.stopPropagation();" 
-                        style="padding:14px; font-size:0.95rem; border-radius:18px; margin-top:20px; background:var(--accent-soft); color:var(--accent); box-shadow:none;">
-                  編輯出貨狀態
-                </button>
-              </div>
-            </div>
-          `;
-        });
-
-        resArea.innerHTML = html;
-        lucide.createIcons();
-
-        const badge = document.getElementById('order-badge');
-        if (unshippedCount > 0) {
-          badge.innerText = unshippedCount;
-          badge.style.display = "block";
-        } else {
-          badge.style.display = "none";
-        }
-      };
-
-      const onSearchError = (err) => {
-        resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--danger); padding:40px;">查詢失敗：${escapeHtml((err && err.message) || String(err))}</p>`;
-      };
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(renderOrders)
-          .withFailureHandler(onSearchError)
-          .queryMyOrders(n, p);
-        return;
-      }
-
-      if (GAS_API_URL) {
-        fetch(`${GAS_API_URL}?api=orders&name=${encodeURIComponent(n)}&phone=${encodeURIComponent(p)}`)
-          .then(r => r.json())
-          .then(res => renderOrders(res.orders || []))
-          .catch(onSearchError);
-        return;
-      }
-
-      setTimeout(() => {
-        resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--text-soft); padding:40px;">預覽模式無法讀取雲端試算表</p>`;
-      }, 600);
     }
 
-    function toggleExpand(el) {
-      haptic();
-      const isExpanded = el.classList.contains('expanded');
+    function renderCurrentTab() {
+      const container = document.getElementById("main-content");
+      if (state.loading && Object.keys(state.config).length === 0) {
+        container.innerHTML = renderLoadingSkeleton();
+        return;
+      }
+      if (state.activeTab === "dashboard") renderDashboard(container);
+      else if (state.activeTab === "order") renderOrderList(container);
+      else if (state.activeTab === "queue") renderQueue(container);
+      else if (state.activeTab === "customers") renderCustomers(container);
+    }
 
-      // 收起其他已展開的卡片
-      document.querySelectorAll('.record-card').forEach(c => {
-        c.classList.remove('expanded');
+    /* ---------------- TAB 1: Dashboard ---------------- */
+    function renderDashboard(el) {
+      const unshipped = state.unshipped;
+      const totalQty = unshipped.reduce((s, o) => s + (o.totalQty || 0), 0);
+      const totalAmt = unshipped.reduce((s, o) => s + ((o.amount && o.amount > 0) ? o.amount : 0), 0);
+
+      const brandMap = {};
+      unshipped.forEach(o => {
+        if (!brandMap[o.brand]) {
+          brandMap[o.brand] = { count: 0, qty: 0, amt: 0, urgent: 0, unit: o.unit || (state.config[o.brand] && state.config[o.brand].unit) || "件" };
+        }
+        brandMap[o.brand].count += 1;
+        brandMap[o.brand].qty += (o.totalQty || 0);
+        if (o.amount && o.amount > 0) brandMap[o.brand].amt += o.amount;
+        if (/優先|急|拒收|不收貨/.test(o.note || "")) brandMap[o.brand].urgent += 1;
+      });
+      const brandRows = Object.keys(brandMap).sort((a, b) => brandMap[b].count - brandMap[a].count);
+
+      const demoNotice = state.mode === "demo"
+        ? `<div class="info-banner blue"><span>目前為離線示範模式，點右側填入 GAS 網址即可即時連動試算表</span><button class="section-action" onclick="openSettingsSheet()" style="flex-shrink:0;">設定</button></div>`
+        : "";
+      const legacyNotice = state.legacyBackendWarning
+        ? `<div class="info-banner orange"><span>偵測到舊版 Code.gs：建單可正常運作，更新至 v6.0 後即可解鎖全站待出貨總覽。</span></div>`
+        : "";
+
+      const breakdownHtml = brandRows.length === 0
+        ? `<div class="empty-state">${state.legacyBackendWarning ? "升級 Code.gs v6.0 後將自動顯示各商品待叫貨量" : "目前全站無待出貨訂單"}</div>`
+        : `<div class="ios-card">` + brandRows.map(bName => {
+            const info = brandMap[bName];
+            const urgentHtml = info.urgent > 0 ? `<span class="badge badge-red">急單 ${info.urgent}</span>` : "";
+            return `
+              <div class="ios-row clickable" onclick="jumpToQueueBrand('${esc(bName)}')">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>${esc(bName)}</span>
+                    ${urgentHtml}
+                  </div>
+                  <div class="row-sub">待叫貨：<strong style="color:var(--text);">${info.qty.toLocaleString()} ${esc(info.unit)}</strong>${info.amt > 0 ? ` · $${info.amt.toLocaleString()}` : ""}</div>
+                </div>
+                <div class="row-right">
+                  <span class="badge badge-orange">${info.count} 筆</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+
+      const amountDisplay = totalAmt >= 10000 ? `$${(totalAmt / 10000).toFixed(1)}萬` : `$${totalAmt.toLocaleString()}`;
+
+      el.innerHTML = `
+        ${demoNotice}
+        ${legacyNotice}
+        <div class="kpi-grid">
+          <div class="kpi-card" onclick="switchTab('queue')">
+            <div class="kpi-title">待出貨訂單</div>
+            <div class="kpi-value orange">${unshipped.length}</div>
+            <div class="kpi-sub">筆待處理</div>
+          </div>
+          <div class="kpi-card" onclick="switchTab('queue')">
+            <div class="kpi-title">待叫貨總數</div>
+            <div class="kpi-value">${totalQty.toLocaleString()}</div>
+            <div class="kpi-sub">包 / 瓶 / 盒</div>
+          </div>
+          <div class="kpi-card" onclick="switchTab('order')">
+            <div class="kpi-title">待出應收</div>
+            <div class="kpi-value blue">${amountDisplay}</div>
+            <div class="kpi-sub">${Object.keys(state.config).length} 項開團中</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span class="section-label">各商品待出貨 / 叫貨統計</span>
+            ${brandRows.length > 0 ? `<button class="section-action" onclick="copyRestockSummary()">複製叫貨彙整</button>` : ""}
+          </div>
+          ${breakdownHtml}
+        </div>
+
+        <div>
+          <div class="section-head"><span class="section-label">快捷作業</span></div>
+          <div class="ios-card">
+            <div class="ios-row clickable" onclick="switchTab('order')">
+              <div class="row-main">
+                <div class="row-title">批發快速建單（支援箱數快選與常客帶入）</div>
+                <div class="row-sub">自動連動試算表所有未隱藏商品工作表</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+            <div class="ios-row clickable" onclick="switchTab('queue')">
+              <div class="row-main">
+                <div class="row-title">進入待出貨佇列（一指填貨運單號）</div>
+                <div class="row-sub">免背電話直接處理 · 儲存自動複製 LINE 通知</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpToQueueBrand(brand) {
+      state.queueBrandFilter = brand;
+      switchTab("queue");
+    }
+
+    function copyRestockSummary() {
+      const map = {};
+      state.unshipped.forEach(o => {
+        if (!map[o.brand]) map[o.brand] = { count: 0, qty: 0, unit: o.unit || "件" };
+        map[o.brand].count += 1;
+        map[o.brand].qty += (o.totalQty || 0);
+      });
+      const lines = ["【待出貨叫貨彙整】"];
+      Object.keys(map).sort((a, b) => map[b].count - map[a].count).forEach(b => {
+        lines.push(`• ${b}：${map[b].count} 單，共 ${map[b].qty} ${map[b].unit}`);
+      });
+      copyText(lines.join("\n"), "已複製全品項叫貨彙整");
+    }
+
+    /* ---------------- TAB 2: Quick Order List ---------------- */
+    function renderOrderList(el) {
+      const pendMap = {};
+      state.unshipped.forEach(o => { pendMap[o.brand] = (pendMap[o.brand] || 0) + 1; });
+
+      const allBrands = Object.keys(state.config);
+      const kw = state.brandSearch.trim().toLowerCase();
+      const filtered = kw
+        ? allBrands.filter(b => b.toLowerCase().includes(kw) || (state.config[b].items || []).join(" ").toLowerCase().includes(kw))
+        : allBrands;
+
+      const prefillHtml = state.pendingBuyerPrefill
+        ? `<div class="info-banner blue">
+            <span>已帶入團主：<strong>${esc(state.pendingBuyerPrefill.name)}</strong>（請點選商品開單）</span>
+            <button class="section-action" onclick="state.pendingBuyerPrefill=null; renderCurrentTab();">取消</button>
+          </div>`
+        : "";
+
+      const listHtml = filtered.length === 0
+        ? `<div class="empty-state">查無符合「${esc(state.brandSearch)}」的開團商品</div>`
+        : `<div class="ios-card">` + filtered.map(bName => {
+            const cfg = state.config[bName];
+            const pend = pendMap[bName] || 0;
+            const prices = (cfg.prices || []).filter(p => typeof p === "number" && p > 0);
+            let priceText = "";
+            if (prices.length > 0) {
+              const minP = Math.min(...prices), maxP = Math.max(...prices);
+              priceText = minP === maxP ? `$${minP}/${cfg.unit}` : `$${minP}–$${maxP}/${cfg.unit}`;
+            }
+            const subParts = [priceText, cfg.boxSize ? `${cfg.boxSize}${cfg.unit}免運門檻` : ""].filter(Boolean).join(" · ");
+            return `
+              <div class="ios-row clickable" onclick="openOrderSheet('${esc(bName)}')">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>${esc(bName)}</span>
+                    <span class="badge-neutral">${cfg.items.length === 1 ? "單一品項" : cfg.items.length + " 品項"}</span>
+                  </div>
+                  <div class="row-sub">${esc(subParts || cfg.rule || "點擊開始建單")}</div>
+                </div>
+                <div class="row-right">
+                  ${pend > 0 ? `<span class="badge badge-orange">待出 ${pend}</span>` : ""}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
+                </div>
+              </div>
+            `;
+          }).join("") + `</div>`;
+
+      el.innerHTML = `
+        ${prefillHtml}
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="ios-search" type="text" value="${esc(state.brandSearch)}" oninput="state.brandSearch=this.value; renderCurrentTab();" placeholder="搜尋開團商品或品項（例：薑母原汁、黑糖）">
+        </div>
+        <div>
+          <div class="section-head">
+            <span class="section-label">目前開放商品（${filtered.length} / ${allBrands.length}）</span>
+          </div>
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    /* ---------------- TAB 3: Unshipped Fulfillment Queue ---------------- */
+    function renderQueue(el) {
+      const unshipped = state.unshipped;
+      const counts = {};
+      unshipped.forEach(o => { counts[o.brand] = (counts[o.brand] || 0) + 1; });
+      const pillBrands = ["全部", ...Object.keys(counts).sort((a, b) => counts[b] - counts[a])];
+      if (!pillBrands.includes(state.queueBrandFilter)) state.queueBrandFilter = "全部";
+
+      const kw = state.queueSearch.trim().toLowerCase();
+      const filtered = unshipped.filter(o => {
+        if (state.queueBrandFilter !== "全部" && o.brand !== state.queueBrandFilter) return false;
+        if (!kw) return true;
+        return [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw);
       });
 
-      // 展開當前卡片
-      if (!isExpanded) {
-        el.classList.add('expanded');
-      }
+      const pillsHtml = pillBrands.map(b => {
+        const cnt = b === "全部" ? unshipped.length : counts[b];
+        const act = b === state.queueBrandFilter ? "active" : "";
+        return `<button class="filter-pill ${act}" onclick="state.queueBrandFilter='${esc(b)}'; renderCurrentTab();">${esc(b)} (${cnt})</button>`;
+      }).join("");
+
+      const cardsHtml = filtered.length === 0
+        ? `<div class="empty-state">這個篩選條件下沒有待出貨訂單</div>`
+        : filtered.map((o, idx) => {
+            const isUrgent = /優先|急|拒收|不收貨/.test(o.note || "");
+            const chips = (o.items || []).map(it => `<span class="item-chip">${esc(it.name)} × ${it.qty}</span>`).join("");
+            const noteHtml = o.note
+              ? `<div class="info-banner ${isUrgent ? "red" : "orange"}"><span>${isUrgent ? "⚠️ " : "📝 "}${esc(o.note).replace(/\n/g, "<br>")}</span></div>`
+              : "";
+            const realIdx = state.unshipped.indexOf(o);
+            return `
+              <div class="order-card">
+                <div class="order-card-head">
+                  <div class="row-main">
+                    <div class="row-title">
+                      <span>${esc(o.brand)}</span>
+                      ${o.orderId ? `<span class="badge badge-blue">${esc(o.orderId)}</span>` : ""}
+                      <span style="font-size:12px; font-weight:500; color:var(--sub);">· ${esc(o.date || "未填")} · 第${o.rowNum}列</span>
+                    </div>
+                    <div style="font-size:14px; font-weight:700; margin-top:4px;">
+                      ${esc(o.customer)}
+                      ${o.phone ? `<span style="font-size:12px; font-weight:500; color:var(--sub); margin-left:6px;">${esc(o.phone)}</span>` : ""}
+                    </div>
+                  </div>
+                  <div style="text-align:right; flex-shrink:0;">
+                    <div style="font-size:15px; font-weight:800; color:var(--blue);">${o.totalQty} ${esc(o.unit || "件")}</div>
+                    ${o.amount ? `<div style="font-size:12px; color:var(--sub);">$${Number(o.amount).toLocaleString()}</div>` : ""}
+                  </div>
+                </div>
+                <div class="order-chips">${chips}</div>
+                <div style="font-size:12px; color:var(--sub); line-height:1.4;">📍 ${esc(o.address || "未填寫收件地址")}</div>
+                ${noteHtml}
+                <div class="order-actions">
+                  <button class="btn-primary-sm" onclick="openShipSheetFromUnshipped(${realIdx})">填寫物流出貨</button>
+                  <button class="btn-soft-sm" onclick="copyOrderAddress(${realIdx})">複製地址</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      el.innerHTML = `
+        <div class="pill-strip no-scrollbar">${pillsHtml}</div>
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input class="ios-search" type="text" value="${esc(state.queueSearch)}" oninput="state.queueSearch=this.value; renderCurrentTab();" placeholder="篩選姓名、電話、分倉或備註...">
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">${cardsHtml}</div>
+      `;
     }
 
-    /************************************************
-     * 15. 出貨狀態更新抽屜 (Admin)
-     ************************************************/
-    function openAdminSheetByIndex(idx) {
-      const o = lastQueriedOrders[idx];
+    function copyOrderAddress(unshippedIdx) {
+      const o = state.unshipped[unshippedIdx];
       if (!o) return;
-      openAdminSheet(o.brand, o.rowNum, o.shippedDate, o.carrier, o.tracking, o.orderId, o.note);
+      const txt = `${o.customer} ${o.phone || ""}\n${o.address || ""}`.trim();
+      copyText(txt, "已複製收件人與地址");
     }
 
-    function openAdminSheet(b, r, sd, c, t, oid, n) {
-      haptic();
-      document.getElementById('edit-brand').value = b;
-      document.getElementById('edit-row').value = r;
-      document.getElementById('u-date').value = sd || "";
-      document.getElementById('u-carrier').value = c || "";
-      document.getElementById('u-track').value = t || "";
-      document.getElementById('u-oid').value = oid || "";
-      document.getElementById('u-note').value = n || "";
+    /* ---------------- TAB 4: Customers & Cross-Sheet History ---------------- */
+    function renderCustomers(el) {
+      const buyers = getMergedFrequentBuyers();
+      let bodyHtml = "";
 
-      document.getElementById('sheet-overlay').classList.add('visible');
-      document.getElementById('admin-sheet').classList.add('visible');
-
-      refreshInputsList();
-    }
-
-    function updateOrder() {
-      const b = document.getElementById('edit-brand').value;
-      const r = parseInt(document.getElementById('edit-row').value, 10);
-      const shippedDate = document.getElementById('u-date').value;
-      const carrier = document.getElementById('u-carrier').value;
-      const tracking = document.getElementById('u-track').value;
-      const orderId = document.getElementById('u-oid').value;
-      const note = document.getElementById('u-note').value;
-
-      const btn = document.getElementById('update-btn');
-      btn.disabled = true;
-      btn.innerText = "正在儲存變更...";
-      haptic();
-
-      const onDone = (res) => {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="save" size="24"></i> 儲存更新`;
-        lucide.createIcons();
-
-        if (res && res.result === 'success') {
-          showToast("更新成功", false);
-          closeSheets();
-          searchOrders();
+      if (state.custSubTab === "orders") {
+        if (state.searchingHistory) {
+          bodyHtml = renderLoadingSkeleton();
         } else {
-          showToast("更新失敗: " + ((res && res.message) || "未知錯誤"), true);
+          const list = state.searchResults !== null ? state.searchResults : state.unshipped.slice(0, 20);
+          const heading = state.searchResults !== null
+            ? `跨表查詢結果（共 ${list.length} 筆）`
+            : `最近待出貨清單（輸入關鍵字可查全年度已出貨紀錄）`;
+
+          const cards = list.length === 0
+            ? `<div class="empty-state">查無相關歷史訂單</div>`
+            : list.map((o, idx) => {
+                const isShipped = o.status === "已出貨";
+                const chips = (o.items || []).map(it => `<span class="item-chip">${esc(it.name)} × ${it.qty}</span>`).join("");
+                const shipLine = (o.shippedDate || o.carrier || o.tracking)
+                  ? `<div style="font-size:12px; font-weight:700; color:var(--blue);">🚚 ${esc(o.carrier || "物流")} · ${esc(o.shippedDate || "未填日")} · 單號 ${esc(o.tracking || "無")}</div>`
+                  : "";
+                return `
+                  <div class="order-card">
+                    <div class="order-card-head">
+                      <div class="row-main">
+                        <div class="row-title">
+                          <span>${esc(o.brand)}</span>
+                          ${o.orderId ? `<span class="badge-neutral">${esc(o.orderId)}</span>` : ""}
+                        </div>
+                        <div class="row-sub">${esc(o.date || "未填")} · ${esc(o.customer)} ${esc(o.phone || "")} · 共 ${o.totalQty} ${esc(o.unit || "件")}${o.amount ? ` ($${Number(o.amount).toLocaleString()})` : ""}</div>
+                      </div>
+                      <span class="badge ${isShipped ? "badge-green" : "badge-orange"}">${esc(o.status)}</span>
+                    </div>
+                    <div class="order-chips">${chips}</div>
+                    ${shipLine}
+                    <div class="order-actions">
+                      <button class="btn-blue-soft-sm" onclick="reorderFromHistory(${idx})">同客再來一單</button>
+                      <button class="btn-soft-sm" onclick="openShipSheetFromHistory(${idx})">${isShipped ? "編輯物流" : "去出貨"}</button>
+                    </div>
+                  </div>
+                `;
+              }).join("");
+
+          bodyHtml = `
+            <div>
+              <div class="section-head"><span class="section-label">${heading}</span></div>
+              <div style="display:flex; flex-direction:column; gap:10px;">${cards}</div>
+            </div>
+          `;
         }
-      };
+      } else {
+        const kw = state.custSearch.trim().toLowerCase();
+        const filtered = kw
+          ? buyers.filter(b => [b.label, b.name, b.phone, b.oid, b.address, b.note].join(" ").toLowerCase().includes(kw))
+          : buyers;
 
-      const onErr = (err) => {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="save" size="24"></i> 儲存更新`;
-        lucide.createIcons();
-        showToast("更新錯誤: " + ((err && err.message) || String(err)), true);
-      };
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(onDone)
-          .withFailureHandler(onErr)
-          .updateShippingInfo(b, r, shippedDate, carrier, tracking, orderId, note);
-        return;
+        bodyHtml = filtered.length === 0
+          ? `<div class="empty-state">尚未找到常客資料</div>`
+          : `<div class="ios-card">` + filtered.map((b, idx) => `
+              <div class="ios-row clickable" onclick="startOrderFromBuyerIndex(${idx})">
+                <div class="row-main">
+                  <div class="row-title">
+                    <span>${esc(b.label || b.name)}</span>
+                    ${b.orderCount > 1 ? `<span class="badge badge-blue">${b.orderCount} 單</span>` : ""}
+                  </div>
+                  <div class="row-sub">${esc(b.phone || "")}${b.address ? ` · ${esc(b.address)}` : ""}</div>
+                </div>
+                <span style="font-size:13px; font-weight:700; color:var(--blue); flex-shrink:0;">開單</span>
+              </div>
+            `).join("") + `</div>`;
       }
 
-      if (GAS_API_URL) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'updateShippingInfo', brand: b, rowNum: r, shippedDate, carrier, tracking, orderId, note })
+      const searchPlaceholder = state.custSubTab === "orders"
+        ? "輸入姓名、電話、分倉或單號按 Enter 跨表查..."
+        : "篩選常客姓名、電話或分倉...";
+
+      el.innerHTML = `
+        <div class="ios-segmented cols-2">
+          <button class="ios-seg-btn ${state.custSubTab === "orders" ? "active" : ""}" onclick="state.custSubTab='orders'; renderCurrentTab();">跨表歷史查單</button>
+          <button class="ios-seg-btn ${state.custSubTab === "buyers" ? "active" : ""}" onclick="state.custSubTab='buyers'; renderCurrentTab();">常客通訊錄 (${buyers.length})</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <div class="search-wrap" style="flex:1;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="cust-search-input" class="ios-search" type="text" value="${esc(state.custSearch)}" oninput="onCustSearchInput(this.value)" onkeydown="if(event.key==='Enter') runHistorySearch();" placeholder="${searchPlaceholder}">
+          </div>
+          ${state.custSubTab === "orders" ? `<button class="primary-pill-btn" style="height:40px; border-radius:12px;" onclick="runHistorySearch()">查詢</button>` : ""}
+        </div>
+
+        ${bodyHtml}
+      `;
+    }
+
+    function onCustSearchInput(val) {
+      state.custSearch = val;
+      if (state.custSubTab === "buyers") {
+        renderCurrentTab();
+      } else if (!val.trim() && state.searchResults !== null) {
+        state.searchResults = null;
+        renderCurrentTab();
+      }
+    }
+
+    function runHistorySearch() {
+      const kw = state.custSearch.trim();
+      if (!kw) {
+        state.searchResults = null;
+        renderCurrentTab();
+        return showToast("請輸入姓名、手機或單號關鍵字");
+      }
+      haptic();
+      state.searchingHistory = true;
+      renderCurrentTab();
+      apiQueryOrders(kw)
+        .then(res => {
+          state.searchingHistory = false;
+          state.searchResults = Array.isArray(res) ? res : [];
+          renderCurrentTab();
         })
-          .then(res => res.json())
-          .then(onDone)
-          .catch(onErr);
+        .catch(err => {
+          state.searchingHistory = false;
+          state.searchResults = [];
+          renderCurrentTab();
+          showToast("查詢失敗：" + ((err && err.message) || String(err)), true);
+        });
+    }
+
+    function startOrderFromBuyerIndex(filteredIdx) {
+      const buyers = getMergedFrequentBuyers();
+      const kw = state.custSearch.trim().toLowerCase();
+      const filtered = kw
+        ? buyers.filter(b => [b.label, b.name, b.phone, b.oid, b.address, b.note].join(" ").toLowerCase().includes(kw))
+        : buyers;
+      const b = filtered[filteredIdx];
+      if (!b) return;
+      state.pendingBuyerPrefill = { ...b };
+      switchTab("order");
+      showToast(`已選擇「${b.label || b.name}」，請點商品開單`);
+    }
+
+    function reorderFromHistory(idx) {
+      const list = state.searchResults !== null ? state.searchResults : state.unshipped.slice(0, 20);
+      const o = list[idx];
+      if (!o) return;
+      state.pendingBuyerPrefill = {
+        name: o.customer,
+        phone: o.phone || "",
+        oid: o.orderId || "",
+        address: o.address || "",
+        note: o.note || ""
+      };
+      if (state.config[o.brand]) {
+        openOrderSheet(o.brand);
+      } else {
+        switchTab("order");
+        showToast("已帶入客戶資訊，請選擇目前開團商品");
+      }
+    }
+
+    /*************************************************************************
+     * 5. SHEET 1: Wholesale Order Entry Sheet
+     *************************************************************************/
+    function openOrderSheet(brandName) {
+      const cfg = state.config[brandName];
+      if (!cfg) return;
+      haptic();
+      state.orderBrand = brandName;
+      state.orderQtys = cfg.items.map(() => 0);
+
+      document.getElementById("os-title").textContent = brandName;
+      document.getElementById("os-subtitle").textContent = `${cfg.items.length === 1 ? "單一品項連動" : cfg.items.length + " 個品項"} · 寫入未出貨範本列`;
+
+      const ruleEl = document.getElementById("os-rule-banner");
+      if (cfg.rule) {
+        ruleEl.textContent = "規則：" + cfg.rule;
+        ruleEl.classList.remove("hidden");
+      } else {
+        ruleEl.classList.add("hidden");
+      }
+
+      // Render frequent buyer chips
+      const buyers = getMergedFrequentBuyers().slice(0, 14);
+      const buyersSec = document.getElementById("os-buyers-section");
+      if (buyers.length > 0) {
+        buyersSec.classList.remove("hidden");
+        document.getElementById("os-buyer-chips").innerHTML = buyers.map((b, i) =>
+          `<button type="button" class="filter-pill" onclick="applyFrequentBuyer(${i})">${esc(b.label || b.name)}</button>`
+        ).join("");
+      } else {
+        buyersSec.classList.add("hidden");
+      }
+
+      // Apply pending buyer prefill or last contact if form is blank
+      if (state.pendingBuyerPrefill) {
+        fillContactInputs(state.pendingBuyerPrefill);
+        state.pendingBuyerPrefill = null;
+      } else if (!document.getElementById("os-name").value) {
+        try {
+          const last = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAST_CONTACT) || "null");
+          if (last) fillContactInputs(last);
+        } catch (e) {}
+      }
+
+      renderOrderSheetItems();
+      openSheet("order-sheet");
+      document.getElementById("os-body").scrollTop = 0;
+    }
+
+    function fillContactInputs(b) {
+      document.getElementById("os-name").value = b.name || "";
+      document.getElementById("os-phone").value = b.phone || "";
+      document.getElementById("os-oid").value = b.oid || "";
+      document.getElementById("os-address").value = b.address || "";
+      document.getElementById("os-note").value = b.note || "";
+    }
+
+    function applyFrequentBuyer(idx) {
+      const buyers = getMergedFrequentBuyers().slice(0, 14);
+      const b = buyers[idx];
+      if (!b) return;
+      haptic();
+      fillContactInputs(b);
+      showToast(`已帶入「${b.label || b.name}」`);
+    }
+
+    function clearOrderContact() {
+      haptic();
+      ["os-name", "os-phone", "os-oid", "os-address", "os-note"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    }
+
+    function renderOrderSheetItems() {
+      const cfg = state.config[state.orderBrand];
+      if (!cfg) return;
+      const box = cfg.boxSize || 40;
+      const unit = cfg.unit || "包";
+      const presets = cfg.items.length === 1
+        ? [
+            { label: `+1箱 (${box})`, delta: box },
+            { label: `+2箱 (${box * 2})`, delta: box * 2 },
+            { label: "+10", delta: 10 },
+            { label: "歸零", delta: -999999 }
+          ]
+        : [
+            { label: "+10", delta: 10 },
+            { label: `+${box}`, delta: box },
+            { label: "歸零", delta: -999999 }
+          ];
+
+      document.getElementById("os-items").innerHTML = cfg.items.map((itemName, idx) => {
+        const price = (cfg.prices && cfg.prices[idx]) || 0;
+        const val = state.orderQtys[idx] || 0;
+        const presetHtml = presets.map(p =>
+          `<button type="button" class="preset-btn ${p.delta < 0 ? "clear" : ""}" onclick="bumpOrderQty(${idx}, ${p.delta})">${p.label}</button>`
+        ).join("");
+        return `
+          <div class="qty-item-block">
+            <div class="qty-item-top">
+              <div class="row-main">
+                <div style="font-size:15px; font-weight:600;">${esc(itemName)}</div>
+                ${price > 0 ? `<div style="font-size:12px; font-weight:700; color:var(--blue); margin-top:2px;">參考單價 $${price} / ${esc(unit)}</div>` : ""}
+              </div>
+              <div class="stepper">
+                <button type="button" class="step-btn" onclick="bumpOrderQty(${idx}, -1)" aria-label="減少">−</button>
+                <input type="number" min="0" inputmode="numeric" class="qty-input" value="${val}" oninput="setOrderQty(${idx}, this.value)" onclick="this.select()">
+                <button type="button" class="step-btn" onclick="bumpOrderQty(${idx}, 1)" aria-label="增加">+</button>
+              </div>
+            </div>
+            <div class="preset-row">${presetHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      updateThresholdBanner();
+    }
+
+    function bumpOrderQty(idx, delta) {
+      haptic();
+      if (delta < -90000) state.orderQtys[idx] = 0;
+      else state.orderQtys[idx] = Math.max(0, (state.orderQtys[idx] || 0) + delta);
+      renderOrderSheetItems();
+    }
+
+    function setOrderQty(idx, raw) {
+      state.orderQtys[idx] = Math.max(0, parseInt(raw, 10) || 0);
+      updateThresholdBanner();
+    }
+
+    function updateThresholdBanner() {
+      const cfg = state.config[state.orderBrand];
+      const banner = document.getElementById("os-threshold-banner");
+      if (!cfg) return;
+
+      const totalQty = state.orderQtys.reduce((a, b) => a + b, 0);
+      if (totalQty <= 0) {
+        banner.classList.add("hidden");
         return;
       }
 
-      onErr({ message: "預覽模式無法更新試算表" });
-    }
+      const subTotal = state.orderQtys.reduce((s, q, i) => s + q * ((cfg.prices && cfg.prices[i]) || 0), 0);
+      const box = cfg.boxSize || 40;
+      const fee = cfg.shippingFee || 220;
+      const unit = cfg.unit || "包";
 
-    /************************************************
-     * 16. UX 行動端增強 (震動、錯誤、虛擬鍵盤)
-     ************************************************/
-    function shake(id) {
-      const el = document.getElementById(id);
-      if(el) { 
-        el.classList.add('shake'); 
-        setTimeout(() => el.classList.remove('shake'), 450); 
-        haptic('heavy'); 
-      }
-    }
-
-    // 重新收集畫面上所有輸入框，以利工具列導航
-    function refreshInputsList() {
-      inputsArr = Array.from(document.querySelectorAll('input:not([type="hidden"]), select'));
-    }
-
-    // 顯示與隱藏鍵盤上方工具列
-    document.addEventListener('focusin', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
-        document.getElementById('kb-toolbar').classList.add('visible');
-      }
-    });
-
-    document.addEventListener('focusout', () => {
-      // 延遲隱藏，避免點擊下一個 input 時工具列閃爍
-      setTimeout(() => {
-        if (!document.activeElement || document.activeElement.tagName === 'BODY') {
-          document.getElementById('kb-toolbar').classList.remove('visible');
-        }
-      }, 150);
-    });
-
-    function focusNext() { 
-      const idx = inputsArr.indexOf(document.activeElement); 
-      if (idx > -1 && idx < inputsArr.length - 1) inputsArr[idx+1].focus(); 
-    }
-    
-    function focusPrev() { 
-      const idx = inputsArr.indexOf(document.activeElement); 
-      if (idx > 0) inputsArr[idx-1].focus(); 
-    }
-    
-    function blurAll() { 
-      document.activeElement.blur(); 
-    }
-
-    /************************************************
-     * 17. 動態粒子物理引擎 (方案 4: 觸控排斥)
-     ************************************************/
-    let mouse = { x: -1000, y: -1000 };
-    
-    // 監聽觸控位置
-    window.addEventListener('touchstart', e => { 
-      mouse.x = e.touches[0].clientX; 
-      mouse.y = e.touches[0].clientY; 
-    }, {passive:true});
-    
-    window.addEventListener('touchmove', e => { 
-      mouse.x = e.touches[0].clientX; 
-      mouse.y = e.touches[0].clientY; 
-    }, {passive:true});
-    
-    window.addEventListener('touchend', () => { 
-      mouse.x = -1000; 
-      mouse.y = -1000; 
-    }, {passive:true});
-
-    function initParticles() {
-      const canvas = document.getElementById('particle-canvas'); 
-      const ctx = canvas.getContext('2d');
-      let w, h, particles = [];
-
-      function setSize() { 
-        w = canvas.width = window.innerWidth; 
-        h = canvas.height = window.innerHeight; 
-      }
-      window.onresize = setSize; 
-      setSize();
-
-      // 產生粒子
-      for (let i = 0; i < 28; i++) {
-        particles.push({ 
-          x: Math.random() * w, 
-          y: Math.random() * h, 
-          r: Math.random() * 80 + 30, 
-          vx: (Math.random() - 0.5) * 0.4, 
-          vy: (Math.random() - 0.5) * 0.4 
-        });
+      let isFree = false;
+      let msg = "";
+      if (cfg.freeType === "multiple") {
+        const rem = totalQty % box;
+        isFree = (totalQty >= box && rem === 0);
+        msg = isFree
+          ? `✅ 已達免運倍數（${totalQty / box} 箱）`
+          : `未滿箱倍數（再加 ${box - rem} ${unit}免運，運費 +$${fee}）`;
+      } else {
+        isFree = totalQty >= box;
+        msg = isFree
+          ? `✅ 已達免運門檻（滿 ${box} ${unit}）`
+          : `差 ${box - totalQty} ${unit}免運（預估運費 +$${fee}）`;
       }
 
-      function draw() {
-        ctx.clearRect(0, 0, w, h); 
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-        
-        particles.forEach(p => {
-          // 計算手指與粒子的距離
-          const dx = mouse.x - p.x; 
-          const dy = mouse.y - p.y;
-          const dist = Math.sqrt(dx*dx + dy*dy);
-          
-          // 如果距離過近，產生排斥力
-          if (dist < 180) { 
-            const angle = Math.atan2(dy, dx); 
-            p.x -= Math.cos(angle) * 2.5; 
-            p.y -= Math.sin(angle) * 2.5; 
+      const estTotal = subTotal > 0 ? (subTotal + (isFree ? 0 : fee)) : 0;
+      banner.className = `info-banner ${isFree ? "green" : "orange"}`;
+      banner.innerHTML = `
+        <span>${esc(msg)}</span>
+        <span style="flex-shrink:0;">共 ${totalQty}${esc(unit)}${estTotal > 0 ? ` · $${estTotal.toLocaleString()}` : ""}</span>
+      `;
+    }
+
+    function submitNewOrder(keepOpen) {
+      if (state.submittingOrder) return;
+      const name = document.getElementById("os-name").value.trim();
+      const phone = document.getElementById("os-phone").value.trim();
+      const oid = document.getElementById("os-oid").value.trim();
+      const address = document.getElementById("os-address").value.trim();
+      const note = document.getElementById("os-note").value.trim();
+      const totalQty = state.orderQtys.reduce((a, b) => a + b, 0);
+
+      if (totalQty <= 0) return showToast("請至少輸入一項商品數量", true);
+      if (!name) return showToast("請填寫收件人姓名", true);
+      if (phone.replace(/[\s\-()（）]/g, "").length < 8) return showToast("聯絡電話格式不正確", true);
+
+      haptic("heavy");
+      state.submittingOrder = true;
+      const btn1 = document.getElementById("os-btn-primary");
+      const btn2 = document.getElementById("os-btn-continue");
+      btn1.disabled = true;
+      btn2.disabled = true;
+      btn1.textContent = "正在寫入試算表...";
+
+      const payload = {
+        brand: state.orderBrand,
+        name,
+        phone,
+        address,
+        orderId: oid,
+        note,
+        items: [...state.orderQtys]
+      };
+
+      const resetBtns = () => {
+        state.submittingOrder = false;
+        btn1.disabled = false;
+        btn2.disabled = false;
+        btn1.textContent = "確認建單並寫入試算表";
+      };
+
+      apiSubmitOrder(payload)
+        .then(res => {
+          resetBtns();
+          if (!res || res.result !== "success") {
+            return showToast("寫入失敗：" + ((res && res.message) || "未知錯誤"), true);
           }
-          
-          // 加上隨機速度向量
-          p.x += p.vx; 
-          p.y += p.vy; 
-          
-          // 邊界檢查 (無縫穿越)
-          if (p.x < -150) p.x = w + 150; 
-          if (p.x > w + 150) p.x = -150;
-          if (p.y < -150) p.y = h + 150; 
-          if (p.y > h + 150) p.y = -150;
-          
-          ctx.beginPath(); 
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); 
-          ctx.fillStyle = accentColor + "08"; 
-          ctx.fill();
+
+          rememberLocalBuyer({ name, phone, oid, address, note });
+          if (res.order) {
+            state.unshipped.unshift(res.order);
+            updateBadges();
+          }
+
+          const rowHint = res.rowNum ? `（第 ${res.rowNum} 列）` : "";
+          if (keepOpen) {
+            state.orderQtys = state.config[state.orderBrand].items.map(() => 0);
+            document.getElementById("os-oid").value = "";
+            document.getElementById("os-note").value = "";
+            renderOrderSheetItems();
+            showToast(`✅ ${state.orderBrand} 已建單${rowHint}，可繼續下一筆`);
+          } else {
+            closeAllSheets();
+            showToast(`✅ ${state.orderBrand} 已建單${rowHint}`);
+            renderCurrentTab();
+          }
+        })
+        .catch(err => {
+          resetBtns();
+          showToast("系統錯誤：" + ((err && err.message) || String(err)), true);
         });
-        requestAnimationFrame(draw);
-      }
-      draw();
     }
 
-    /************************************************
-     * 18. 系統生命週期與 LIFF 啟動
-     ************************************************/
-    window.addEventListener('DOMContentLoaded', () => {
-      // 還原常用聯絡資訊並呼叫後端獲取即時系統配置
-      restoreContactInfo();
-      loadSystemConfig();
-      initParticles();
-      refreshInputsList();
-      
-      // LINE LIFF 初始化（僅於姓名欄空白時自動帶入，不覆蓋已記憶的收件人姓名）
-      if (typeof liff !== 'undefined') {
-        liff.init({ liffId: "2009830086-be7xTyPC" }).then(() => {
-          if (liff.isLoggedIn()) {
-            liff.getProfile().then(p => {
-              if (p.displayName) {
-                const fn = document.getElementById('f-name');
-                const qn = document.getElementById('q-name');
-                if (fn && !fn.value) fn.value = p.displayName;
-                if (qn && !qn.value) qn.value = p.displayName;
-              }
-            }).catch(e => console.log("LIFF Profile error:", e));
+    /*************************************************************************
+     * 6. SHEET 2: 1-Tap Fulfillment Sheet
+     *************************************************************************/
+    function openShipSheetFromUnshipped(idx) {
+      const o = state.unshipped[idx];
+      if (o) openShipSheet(o);
+    }
+
+    function openShipSheetFromHistory(idx) {
+      const list = state.searchResults !== null ? state.searchResults : state.unshipped.slice(0, 20);
+      const o = list[idx];
+      if (o) openShipSheet(o);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function openShipSheet(order) {
+      haptic();
+      state.shipTarget = order;
+      document.getElementById("ss-title").textContent = `${order.customer}${order.orderId ? " · " + order.orderId : ""}`;
+      document.getElementById("ss-sub").textContent = `${order.brand} · 第 ${order.rowNum} 列 · 共 ${order.totalQty} ${order.unit || "件"}`;
+
+      const itemsStr = (order.items || []).map(it => `${it.name} × ${it.qty}`).join("、");
+      document.getElementById("ss-summary").innerHTML = `
+        <div style="font-size:13px; font-weight:700; color:var(--blue);">${esc(itemsStr)}</div>
+        <div style="font-size:12px; color:var(--sub);">📍 ${esc(order.address || "未填寫地址")}</div>
+        ${order.note ? `<div style="font-size:12px; font-weight:600; color:var(--orange);">📝 ${esc(order.note)}</div>` : ""}
+      `;
+
+      document.getElementById("ss-date").value = order.shippedDate || getTodayISO();
+      document.getElementById("ss-track").value = order.tracking || "";
+      document.getElementById("ss-oid").value = order.orderId || "";
+      document.getElementById("ss-note").value = order.note || "";
+
+      const c = order.carrier || "新竹";
+      if (["新竹", "大榮", "黑貓"].includes(c)) {
+        selectCarrierSeg(c);
+      } else {
+        selectCarrierSeg("其他");
+        state.selectedCarrier = c;
+      }
+
+      updateLinePreview();
+      openSheet("ship-sheet");
+    }
+
+    function setTodayShipDate() {
+      haptic();
+      document.getElementById("ss-date").value = getTodayISO();
+      updateLinePreview();
+    }
+
+    function selectCarrierSeg(val) {
+      haptic();
+      document.querySelectorAll("#ss-carrier-seg .ios-seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent.trim() === val);
+      });
+      const otherWrap = document.getElementById("ss-other-wrap");
+      if (val === "其他") {
+        otherWrap.classList.remove("hidden");
+        state.selectedCarrier = "自取";
+      } else {
+        otherWrap.classList.add("hidden");
+        state.selectedCarrier = val;
+      }
+      updateLinePreview();
+    }
+
+    function selectOtherCarrier(val) {
+      haptic();
+      state.selectedCarrier = val;
+      showToast(`已選擇：${val}`);
+      updateLinePreview();
+    }
+
+    function buildLineNotice() {
+      const o = state.shipTarget;
+      if (!o) return "";
+      const sd = document.getElementById("ss-date").value || getTodayISO();
+      const tr = document.getElementById("ss-track").value.trim() || "（尚未填寫單號）";
+      const oid = document.getElementById("ss-oid").value.trim();
+      const branch = oid ? `【${oid}】` : "";
+      return `【出貨通知】${o.customer}${branch}\n商品：${o.brand} 共 ${o.totalQty} ${o.unit || "件"}\n出貨日：${sd}\n物流：${state.selectedCarrier}｜單號：${tr}`;
+    }
+
+    function updateLinePreview() {
+      document.getElementById("ss-line-preview").textContent = buildLineNotice();
+    }
+
+    function saveShipment(andCopy) {
+      if (state.savingShip || !state.shipTarget) return;
+      const o = state.shipTarget;
+      const args = {
+        brand: o.brand,
+        rowNum: o.rowNum,
+        shippedDate: document.getElementById("ss-date").value,
+        carrier: state.selectedCarrier,
+        tracking: document.getElementById("ss-track").value.trim(),
+        orderId: document.getElementById("ss-oid").value.trim(),
+        note: document.getElementById("ss-note").value.trim()
+      };
+
+      haptic("heavy");
+      state.savingShip = true;
+      const btn = document.getElementById("ss-btn-copy");
+      btn.disabled = true;
+      btn.textContent = "正在寫回試算表...";
+
+      const notice = buildLineNotice();
+
+      apiUpdateShipping(args)
+        .then(res => {
+          state.savingShip = false;
+          btn.disabled = false;
+          btn.textContent = "儲存出貨並複製 LINE 通知";
+
+          if (!res || res.result !== "success") {
+            return showToast("更新失敗：" + ((res && res.message) || "未知錯誤"), true);
           }
-        }).catch(err => console.log("LIFF initialization failed:", err));
+
+          o.shippedDate = args.shippedDate;
+          o.carrier = args.carrier;
+          o.tracking = args.tracking;
+          o.orderId = args.orderId;
+          o.note = args.note;
+          o.status = (args.shippedDate || args.tracking) ? "已出貨" : "未出貨";
+
+          if (o.status === "已出貨") {
+            state.unshipped = state.unshipped.filter(item => !(item.brand === o.brand && item.rowNum === o.rowNum));
+          }
+
+          closeAllSheets();
+          updateBadges();
+          renderCurrentTab();
+
+          if (andCopy) {
+            copyText(notice, "✅ 已儲存出貨並複製 LINE 通知");
+          } else {
+            showToast("✅ 出貨狀態已更新回試算表");
+          }
+        })
+        .catch(err => {
+          state.savingShip = false;
+          btn.disabled = false;
+          btn.textContent = "儲存出貨並複製 LINE 通知";
+          showToast("更新錯誤：" + ((err && err.message) || String(err)), true);
+        });
+    }
+
+    /*************************************************************************
+     * 7. SHEET 3: Settings & Connection Sheet
+     *************************************************************************/
+    function openSettingsSheet() {
+      haptic();
+      const modeNames = {
+        gas: "GAS Web App 原生連線",
+        api: "雲端 JSON API 連線",
+        demo: "離線示範模式"
+      };
+      document.getElementById("set-mode-label").textContent = modeNames[state.mode] || state.mode;
+      document.getElementById("set-api-url").value = getApiUrl();
+      setTheme(document.documentElement.getAttribute("data-theme") || "light");
+      openSheet("settings-sheet");
+    }
+
+    function saveApiUrlAndSync() {
+      const url = document.getElementById("set-api-url").value.trim();
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url)) {
+        return showToast("請輸入正確的 GAS Web App /exec 網址", true);
+      }
+      try {
+        if (url) localStorage.setItem(STORAGE_KEYS.API_URL, url);
+        else localStorage.removeItem(STORAGE_KEYS.API_URL);
+      } catch (e) {}
+      closeAllSheets();
+      syncFromBackend(true);
+    }
+
+    function clearApiUrl() {
+      document.getElementById("set-api-url").value = "";
+      try { localStorage.removeItem(STORAGE_KEYS.API_URL); } catch (e) {}
+      showToast("已清除自訂連線網址");
+      syncFromBackend(false);
+    }
+
+    function clearSavedLocalBuyers() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.LOCAL_BUYERS);
+        localStorage.removeItem(STORAGE_KEYS.LAST_CONTACT);
+      } catch (e) {}
+      showToast("已清除本機常用收件人快取");
+      closeAllSheets();
+      renderCurrentTab();
+    }
+
+    function openSheet(id) {
+      document.getElementById("sheet-overlay").classList.add("open");
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeAllSheets() {
+      document.getElementById("sheet-overlay").classList.remove("open");
+      document.querySelectorAll(".ios-sheet").forEach(s => s.classList.remove("open"));
+    }
+
+    /*************************************************************************
+     * 8. Boot Lifecycle (Zero Splash Delay)
+     *************************************************************************/
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        setTheme(savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+      } catch (e) {
+        setTheme("light");
+      }
+
+      syncFromBackend(false);
+
+      // Optional LINE LIFF silent init
+      if (typeof liff !== "undefined") {
+        liff.init({ liffId: "2009830086-be7xTyPC" }).catch(() => {});
       }
     });
   </script>

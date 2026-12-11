@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>樂鎂團購｜iOS 系統商操作台 v7.0</title>
+  <title>樂鎂團購｜iOS 系統商操作台 v7.3</title>
   <meta name="description" content="樂鎂團購 iOS 原生風格系統商操作台：手機極速填表、各口味叫貨彙整、同客併單提醒、自動運費、託運單列印與廠商對帳。">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1029,7 +1029,7 @@
           </div>
           <div class="ios-row">
             <label class="form-label" for="os-phone">電話</label>
-            <input id="os-phone" class="form-input" type="tel" inputmode="tel" maxlength="13" enterkeyhint="next" oninput="onOrderPhoneInput(this)" onblur="onOrderPhoneInput(this)" placeholder="09xx-xxxxxx（自動加-）">
+            <input id="os-phone" class="form-input" type="tel" inputmode="tel" maxlength="20" enterkeyhint="next" oninput="onOrderPhoneInput(this)" onchange="onOrderPhoneInput(this)" onkeyup="onOrderPhoneInput(this)" onpaste="setTimeout(() => onOrderPhoneInput(this), 0)" onblur="onOrderPhoneInput(this)" placeholder="輸入自動加-（09xx-xxxxxx）">
           </div>
           <div class="ios-row">
             <label class="form-label" for="os-oid">單號/倉別</label>
@@ -1161,7 +1161,14 @@
           </div>
           <div class="ios-row">
             <span class="form-label">介面版本</span>
-            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.2 優化極速版</span>
+            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.3 優化極速版</span>
+          </div>
+          <div class="ios-row clickable" onclick="forceReloadApp()">
+            <div class="row-main">
+              <div class="row-title" style="color:var(--blue);">檢查並更新介面（強制重載）</div>
+              <div class="row-sub">若手機桌面 App 沒看到新功能，點此立刻載入最新版</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
           </div>
         </div>
       </div>
@@ -1184,6 +1191,7 @@
     /*************************************************************************
      * 1. Hardcoded Backend URL, Quick Note Chips & State
      *************************************************************************/
+    const APP_VERSION = "v7.3";
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwHBNqX3ZuPQlnJUAHy7r3bfuUrKg4q4M6RZBTfzVpvW-VkFfyAo92YOwy6m16fq0rGlg/exec";
     const STORAGE_KEYS = {
       THEME: "gb_ios_theme_v7",
@@ -1273,14 +1281,19 @@
       return String(s || "").replace(/[\s\-()（）]/g, "");
     }
 
-    // 自動把手機號碼格式化成 前4-後段（例如 0912-345678 / 0912-34567），方便試算表與物流打單閱讀
+    // 自動把手機號碼格式化成 前4-後段（例如 0912-345678 / 0912-34567），含 +886 國碼與全形數字自動整理
     function formatPhoneDash(raw) {
       const s = String(raw || "").trim();
       if (!s) return "";
       const half = s
         .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
         .replace(/[－—–]/g, "-");
-      const digits = half.replace(/\D/g, "");
+      let digits = half.replace(/\D/g, "");
+      if (digits.startsWith("8869")) {
+        digits = "0" + digits.slice(3);
+      } else if (digits.startsWith("88609")) {
+        digits = digits.slice(3);
+      }
       if (digits.startsWith("09")) {
         if (digits.length <= 4) return digits;
         return `${digits.slice(0, 4)}-${digits.slice(4, 10)}`;
@@ -1296,6 +1309,13 @@
       if (el.value !== formatted) {
         el.value = formatted;
       }
+    }
+
+    function forceReloadApp() {
+      haptic();
+      showToast("正在載入最新介面...");
+      const base = window.location.href.split("?")[0].split("#")[0];
+      window.location.replace(`${base}?v=${Date.now()}`);
     }
 
     function haptic(mode) {
@@ -1513,7 +1533,7 @@
       const label = document.getElementById("conn-label");
       dot.classList.remove("offline");
       const prefix = state.mode === "gas" ? "GAS 原生連線" : "雲端試算表已連線";
-      label.textContent = state.syncedAt ? `${prefix} · ${state.syncedAt}` : prefix;
+      label.textContent = state.syncedAt ? `${prefix} · ${APP_VERSION} · ${state.syncedAt}` : `${prefix} · ${APP_VERSION}`;
     }
 
     function normalizeConfigMap(rawCfg) {

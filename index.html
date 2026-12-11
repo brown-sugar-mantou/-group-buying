@@ -883,6 +883,156 @@
       25% { transform: translateX(-10px); } 
       75% { transform: translateX(10px); } 
     }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    /* 標題列動作群組與品牌搜尋框 */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-search-wrap {
+      position: relative;
+      margin: 0 0 22px 0;
+    }
+
+    .brand-search-wrap i {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      width: 20px;
+      pointer-events: none;
+    }
+
+    .brand-search-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 18px 0 48px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--separator);
+      border-radius: 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      user-select: auto !important;
+      -webkit-user-select: auto !important;
+    }
+
+    .brand-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    /* 運費與出貨規則提示卡 */
+    .rule-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+      border-radius: 20px;
+      background: rgba(255, 149, 0, 0.12);
+      border: 1.5px solid rgba(255, 149, 0, 0.28);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .rule-banner.visible {
+      display: flex;
+    }
+
+    .rule-banner i {
+      color: var(--warning);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 品項名稱與單價 + 快捷加減控制組 */
+    .qty-meta {
+      flex: 1;
+      padding-right: 12px;
+      min-width: 0;
+    }
+
+    .qty-price {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qty-step-btn {
+      width: 40px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--separator);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 1.3rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .qty-step-btn:active {
+      transform: scale(0.9);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .qty-stepper .qty-manual-input {
+      width: 72px;
+      padding: 10px 6px;
+      font-size: 1.15rem;
+    }
+
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 40px 0 20px 6px;
+    }
+
+    .section-title-row .section-title {
+      margin: 0;
+    }
+
+    .mini-link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
   </style>
 </head>
 <body>
@@ -938,12 +1088,22 @@
       <div id="page-order" class="page active">
         <header>
           <h1>開始團購</h1>
-          <button class="theme-btn" onclick="toggleTheme()">
-            <i data-lucide="moon"></i>
-          </button>
+          <div class="header-actions">
+            <button class="theme-btn" id="refresh-config-btn" onclick="loadSystemConfig(true)" title="重新同步試算表">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+            <button class="theme-btn" onclick="toggleTheme()" title="切換深淺模式">
+              <i data-lucide="moon"></i>
+            </button>
+          </div>
         </header>
-        <p style="color:var(--text-soft); font-weight:800; margin: 0 0 30px 8px; font-size: 0.95rem;">請點選要下單的商品品牌</p>
+        <p id="brand-count-hint" style="color:var(--text-soft); font-weight:800; margin: 0 0 16px 8px; font-size: 0.95rem;">請點選要下單的商品品牌</p>
         
+        <div class="brand-search-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="brand-search" class="brand-search-input" placeholder="搜尋商品品牌（例：薑母原汁、醜饅頭）..." oninput="renderBrandGrid()">
+        </div>
+
         <div class="brand-grid" id="brand-grid">
           <!-- 初始化時顯示骨架屏，等待動態載入或立即渲染 -->
           <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
@@ -978,7 +1138,7 @@
           <!-- 預設空狀態提示區 -->
           <div style="text-align:center; padding:60px 20px; opacity: 0.35;">
             <i data-lucide="database-backup" size="68" style="margin-bottom: 20px;"></i>
-            <p style="font-weight:800; font-size:1.15rem; margin-top:20px;">檢索雲端試算表中...</p>
+            <p style="font-weight:800; font-size:1.15rem; margin-top:20px;">輸入姓名或手機號碼查詢訂單</p>
           </div>
         </div>
       </div>
@@ -992,9 +1152,15 @@
   <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheets()"></div>
   <div class="bottom-sheet" id="order-sheet">
     <div class="sheet-handle"></div>
-    <div style="margin-bottom: 30px;">
+    <div style="margin-bottom: 22px;">
       <h2 id="sheet-title" style="font-size: 1.85rem; font-weight: 900;">品牌名稱</h2>
       <p style="color:var(--accent); font-weight:800; font-size: 0.9rem; margin-top: 6px;">115年度 團購系統</p>
+    </div>
+
+    <!-- 免運 / 箱入規則橫幅（自動從試算表第 2 列同步） -->
+    <div id="sheet-rule-banner" class="rule-banner">
+      <i data-lucide="sparkles" size="18"></i>
+      <span id="sheet-rule-text"></span>
     </div>
 
     <!-- 即時統計膠囊 -->
@@ -1008,7 +1174,10 @@
       <!-- 產品手動輸入列由 JS 動態產生 -->
     </div>
 
-    <div class="section-title"><i data-lucide="info" size="20"></i> 配送與單號資訊</div>
+    <div class="section-title-row">
+      <div class="section-title"><i data-lucide="info" size="20"></i> 配送與單號資訊</div>
+      <button type="button" class="mini-link-btn" onclick="clearSavedContact()">清除常用資料</button>
+    </div>
     <div class="input-box">
       <i data-lucide="user"></i>
       <input type="text" id="f-name" class="modern-input" placeholder="收件人姓名 (必填)">
@@ -1023,11 +1192,11 @@
     </div>
     <div class="input-box">
       <i data-lucide="hash"></i>
-      <input type="text" id="f-oid" class="modern-input" placeholder="系統單號 (選填)">
+      <input type="text" id="f-oid" class="modern-input" placeholder="系統單號 / 分倉名稱 (選填)">
     </div>
     <div class="input-box">
       <i data-lucide="message-square"></i>
-      <input type="text" id="f-note" class="modern-input" placeholder="備註事項 (選填)">
+      <input type="text" id="f-note" class="modern-input" placeholder="備註事項 / 收貨時段 (選填)">
     </div>
 
     <button class="main-btn" id="submit-btn" onclick="submitNewOrder()">
@@ -1051,13 +1220,16 @@
     </div>
     <div class="input-box">
       <i data-lucide="truck"></i>
-      <!-- 【已修正】物流選單文字，精準對齊試算表的下拉選單項目 -->
+      <!-- 【已修正】物流選單文字，完整對齊試算表實際使用的所有配送方式 -->
       <select id="u-carrier" class="modern-input" style="padding-left: 58px; -webkit-appearance: none;">
         <option value="">選擇物流業者...</option>
         <option value="新竹">新竹</option>
         <option value="大榮">大榮</option>
         <option value="黑貓">黑貓</option>
         <option value="郵局">郵局</option>
+        <option value="自取">自取</option>
+        <option value="親送">親送</option>
+        <option value="回頭車">回頭車</option>
       </select>
     </div>
     <div class="input-box">
@@ -1206,115 +1378,281 @@
     }
 
     /************************************************
-     * 12. 品牌與下單邏輯 (動態建構)
+     * 12. 品牌與下單邏輯 (動態連動試算表 + 優化新增體驗)
      ************************************************/
-    function loadSystemConfig() {
-      // 請求 AppsScript 後端取得即時配置
-      if (typeof google !== 'undefined') {
-        google.script.run.withSuccessHandler(res => {
-          try {
-            dynamicSystemConfig = JSON.parse(res);
-            renderBrandGrid();
-          } catch(e) {
-            console.error("配置解析失敗", e);
-            document.getElementById('brand-grid').innerHTML = `<p style="color:var(--danger); padding: 20px;">載入失敗，請重新整理</p>`;
-          }
-        }).getSystemConfig();
-      } else {
-        // 本地預覽模擬資料
-        console.log("Local preview mode: loading mock config");
-        setTimeout(() => {
-          dynamicSystemConfig = {
-            "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"] },
-            "餐包": { items: ["A帕瑪森", "B奶酥", "C鹹奶油"] },
-            "芋頭": { items: ["訂購數量(包)"] },
-            "樹薯": { items: ["訂購數量(包)"] },
-            "薑母原汁": { items: ["420ml", "600ml"] },
-            "米香花生*4種": { items: ["A胚芽米", "B海苔", "C蕎麥", "D小麥"] },
-            "中華米香": { items: ["訂購數量(包)"] },
-            "米香花生": { items: ["A胚芽米", "B五穀米"] },
-            "櫛瓜": { items: ["A級袋數", "B級組數"] },
-            "黑芝麻杏仁粉": { items: ["數量(罐)"] },
-            "椒鹽四重奏": { items: ["A唐辛子", "B芥末", "C青蔥", "D蒜香"] }
-          };
-          renderBrandGrid();
-        }, 1500);
+    // 若將前端獨立部署在外部雲端網址（如 GitHub Pages），可在此填入 GAS Web App 網址 (/exec)
+    // 若直接從 Google Apps Script Web App 開啟，留空即可自動使用 google.script.run
+    const GAS_API_URL = "";
+    const CONTACT_STORAGE_KEY = "gb_saved_contact_v1";
+    let lastQueriedOrders = [];
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function saveContactInfo(name, phone, address) {
+      try {
+        localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify({ name, phone, address }));
+      } catch (e) {}
+    }
+
+    function restoreContactInfo() {
+      try {
+        const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.name && !document.getElementById('f-name').value) {
+          document.getElementById('f-name').value = saved.name;
+        }
+        if (saved.phone && !document.getElementById('f-phone').value) {
+          document.getElementById('f-phone').value = saved.phone;
+        }
+        if (saved.address && !document.getElementById('f-address').value) {
+          document.getElementById('f-address').value = saved.address;
+        }
+        if (saved.name && !document.getElementById('q-name').value) {
+          document.getElementById('q-name').value = saved.name;
+        }
+        if (saved.phone && !document.getElementById('q-phone').value) {
+          document.getElementById('q-phone').value = saved.phone;
+        }
+      } catch (e) {}
+    }
+
+    function clearSavedContact() {
+      haptic();
+      try { localStorage.removeItem(CONTACT_STORAGE_KEY); } catch (e) {}
+      ['f-name', 'f-phone', 'f-address'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      showToast("已清除常用收件資料");
+    }
+
+    function loadSystemConfig(isManualRefresh = false) {
+      const refreshBtn = document.getElementById('refresh-config-btn');
+      if (refreshBtn && isManualRefresh) {
+        haptic();
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = `<i data-lucide="loader-2" class="spin"></i>`;
+        lucide.createIcons();
       }
+
+      const finishRefreshUI = () => {
+        if (refreshBtn && isManualRefresh) {
+          refreshBtn.disabled = false;
+          refreshBtn.innerHTML = `<i data-lucide="refresh-cw"></i>`;
+          lucide.createIcons();
+        }
+      };
+
+      const onConfigLoaded = (parsed) => {
+        dynamicSystemConfig = parsed || {};
+        renderBrandGrid();
+        finishRefreshUI();
+        if (isManualRefresh) {
+          showToast(`已同步最新商品（共 ${Object.keys(dynamicSystemConfig).length} 項）`);
+        }
+      };
+
+      const onConfigError = (err) => {
+        console.error("配置載入失敗", err);
+        finishRefreshUI();
+        document.getElementById('brand-grid').innerHTML = `<p style="color:var(--danger); padding: 20px; grid-column: 1 / -1; font-weight: 700;">載入失敗，請點擊右上角重新整理</p>`;
+        if (isManualRefresh) showToast("同步失敗，請稍後再試");
+      };
+
+      // 模式 1：執行於 Google Apps Script Web App 內
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            try {
+              onConfigLoaded(typeof res === 'string' ? JSON.parse(res) : res);
+            } catch (e) {
+              onConfigError(e);
+            }
+          })
+          .withFailureHandler(onConfigError)
+          .getSystemConfig();
+        return;
+      }
+
+      // 模式 2：獨立雲端網址透過 GAS Web App JSON API 呼叫
+      if (GAS_API_URL) {
+        fetch(`${GAS_API_URL}?api=config`)
+          .then(r => r.json())
+          .then(onConfigLoaded)
+          .catch(onConfigError);
+        return;
+      }
+
+      // 模式 3：本地預覽模擬資料（與目前試算表 12 張未隱藏商品表對齊）
+      console.log("Local preview mode: loading mock config");
+      setTimeout(() => {
+        onConfigLoaded({
+          "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"], prices: [75, 75, 75], rule: "" },
+          "醜饅頭": { items: ["Ａ牛奶", "Ｂ奇亞亞麻籽黑糖", "C蔓越莓芝麻"], prices: [62, 62, 62], rule: "350克/包（10顆/包）、40以上免運、未達補運220元" },
+          "醜饅頭2.0": { items: ["A芋頭籤", "B南瓜 紅蘿蔔", "C桂圓 紅棗", "D起司包"], prices: [67, 67, 67, 67], rule: "350克/包（10顆/包）、40以上免運，未達補運220元" },
+          "米香花生糖": { items: ["Ａ胚芽米(包)", "Ｂ五穀米(包)"], prices: [78, 78], rule: "箱入數48包，未達48包運費200元，48包以上免運" },
+          "芋頭": { items: ["訂購數量(包)"], prices: [66], rule: "40包倍數免運，不足或不足倍數補差價 $220/箱" },
+          "腐皮餅/素菜捲": { items: ["Ａ原味", "Ｂ香菜"], prices: [82, 87], rule: "小盒50-70盒免運，倍數免運，不足或無倍數 運費220元" },
+          "黑葉蒜頭": { items: ["訂購數量(包)"], prices: [60], rule: "40/箱，不足或無倍數出貨，運費160元" },
+          "切塊地瓜": { items: ["A紅肉 1000g/包", "B黃肉 1000g/包", "C紫心 850g/包"], prices: [65, 65, 70], rule: "20包/箱、倍數出貨，不足&無倍數出貨，運費270元" },
+          "樹薯": { items: ["訂購數量(包)"], prices: [60], rule: "40以上免運，未滿運費200元、數量40以上一包60元" },
+          "米香花生*5種": { items: ["香菜花生", "Ａ胚芽米", "Ｂ海苔", "C蕎麥", "D小麥"], prices: [55, 55, 55, 55, 55], rule: "箱入數48包，未達48包運費200元" },
+          "薑母原汁": { items: ["薑母原汁 420ml (瓶)"], prices: [70], rule: "60瓶/箱.倍數含運.未達或無倍數出貨運費250元" },
+          "醜饅頭3.0": { items: ["Ａ原味", "Ｂ黑糖"], prices: [65, 65], rule: "400克/包（5顆/包）、40包以上免運，未達補運220元" }
+        });
+      }, 600);
     }
 
     function renderBrandGrid() {
       const grid = document.getElementById('brand-grid');
-      grid.innerHTML = ""; // 清空骨架屏
-      
-      Object.keys(dynamicSystemConfig).forEach(brand => {
-        const itemNames = dynamicSystemConfig[brand].items;
+      const searchEl = document.getElementById('brand-search');
+      const keyword = searchEl ? searchEl.value.trim().toLowerCase() : "";
+      const allBrands = Object.keys(dynamicSystemConfig);
+      const filtered = keyword
+        ? allBrands.filter(b => {
+            const items = (dynamicSystemConfig[b].items || []).join(" ").toLowerCase();
+            return b.toLowerCase().includes(keyword) || items.includes(keyword);
+          })
+        : allBrands;
+
+      const hint = document.getElementById('brand-count-hint');
+      if (hint) {
+        hint.innerText = keyword
+          ? `符合「${keyword}」的商品：${filtered.length} / ${allBrands.length}`
+          : `請點選要下單的商品品牌（目前開放 ${allBrands.length} 項）`;
+      }
+
+      grid.innerHTML = "";
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color:var(--text-soft); padding: 30px 10px; grid-column: 1 / -1; text-align:center; font-weight:700;">查無相符的商品品牌</p>`;
+        return;
+      }
+
+      filtered.forEach(brand => {
+        const cfg = dynamicSystemConfig[brand] || {};
+        const itemNames = cfg.items || [];
         const card = document.createElement('div');
         card.className = 'brand-card';
         card.innerHTML = `
           <div class="brand-icon"><i data-lucide="package" size="26"></i></div>
-          <div class="brand-name">${brand}</div>
-          <div class="brand-tag">${itemNames.length} 品項可用</div>
+          <div class="brand-name">${escapeHtml(brand)}</div>
+          <div class="brand-tag">${itemNames.length === 1 ? '單一品項' : `${itemNames.length} 品項可用`}</div>
         `;
         card.onclick = () => openOrderSheet(brand);
         grid.appendChild(card);
       });
-      
+
       lucide.createIcons();
     }
 
     function openOrderSheet(brand) {
       haptic();
       selectedBrand = brand;
+      const cfg = dynamicSystemConfig[brand] || { items: [], prices: [], rule: "" };
       document.getElementById('sheet-title').innerText = brand;
-      
+
+      // 顯示該工作表第 2 列的運費/箱入規則
+      const ruleBanner = document.getElementById('sheet-rule-banner');
+      const ruleText = document.getElementById('sheet-rule-text');
+      if (cfg.rule) {
+        ruleText.innerText = cfg.rule;
+        ruleBanner.classList.add('visible');
+      } else {
+        ruleBanner.classList.remove('visible');
+      }
+
       const fields = document.getElementById('item-fields');
       fields.innerHTML = "";
-      
-      const itemNames = dynamicSystemConfig[brand].items;
-      
+
+      const itemNames = cfg.items || [];
+      const prices = cfg.prices || [];
+
       itemNames.forEach((name, idx) => {
+        const unitPrice = prices[idx];
+        const priceHtml = (typeof unitPrice === 'number' && unitPrice > 0)
+          ? `<span class="qty-price">參考單價 $${unitPrice}</span>`
+          : '';
         fields.innerHTML += `
           <div class="qty-row">
-            <span class="qty-label">${name}</span>
-            <input type="number" 
-                   id="qty-input-${idx}" 
-                   class="qty-manual-input" 
-                   value="0" 
-                   min="0" 
-                   inputmode="numeric" 
-                   oninput="updateOrderSummary()" 
-                   onclick="this.select()">
+            <div class="qty-meta">
+              <span class="qty-label">${escapeHtml(name)}</span>
+              ${priceHtml}
+            </div>
+            <div class="qty-stepper">
+              <button type="button" class="qty-step-btn" onclick="adjustQty(${idx}, -1)" aria-label="減少">−</button>
+              <input type="number" 
+                     id="qty-input-${idx}" 
+                     class="qty-manual-input" 
+                     value="0" 
+                     min="0" 
+                     inputmode="numeric" 
+                     oninput="updateOrderSummary()" 
+                     onclick="this.select()">
+              <button type="button" class="qty-step-btn" onclick="adjustQty(${idx}, 1)" aria-label="增加">+</button>
+            </div>
           </div>
         `;
       });
 
+      // 自動帶入常用聯絡人資料（僅在欄位空白時補上）
+      restoreContactInfo();
+
       document.getElementById('sheet-overlay').classList.add('visible');
       document.getElementById('order-sheet').classList.add('visible');
-      
+      document.getElementById('order-sheet').scrollTop = 0;
+
       updateOrderSummary();
       refreshInputsList();
+      lucide.createIcons();
     }
 
-    // 方案 1: 即時統計邏輯更新
+    function adjustQty(idx, delta) {
+      const inp = document.getElementById(`qty-input-${idx}`);
+      if (!inp) return;
+      const cur = parseInt(inp.value, 10) || 0;
+      const next = Math.max(0, cur + delta);
+      inp.value = next;
+      haptic();
+      updateOrderSummary();
+    }
+
+    // 方案 1: 即時統計邏輯更新（含金額預估）
     function updateOrderSummary() {
+      const cfg = dynamicSystemConfig[selectedBrand] || { prices: [] };
+      const prices = cfg.prices || [];
       const inputs = document.querySelectorAll('.qty-manual-input');
       let typeCount = 0;
       let totalCount = 0;
-      
-      inputs.forEach(inp => {
-        const v = parseInt(inp.value) || 0;
+      let estAmount = 0;
+      let hasPrice = false;
+
+      inputs.forEach((inp, idx) => {
+        const v = Math.max(0, parseInt(inp.value, 10) || 0);
         if (v > 0) {
           typeCount++;
           totalCount += v;
+          if (typeof prices[idx] === 'number' && prices[idx] > 0) {
+            estAmount += v * prices[idx];
+            hasPrice = true;
+          }
         }
       });
-      
+
       const capsule = document.getElementById('summary-capsule');
       const text = document.getElementById('summary-text');
-      
+
       if (totalCount > 0) {
         capsule.classList.add('active');
-        text.innerText = `選購 ${typeCount} 品項，共 ${totalCount} 件`;
+        const pricePart = hasPrice ? `｜商品小計約 $${estAmount.toLocaleString()}` : '';
+        text.innerText = `選購 ${typeCount} 品項，共 ${totalCount} 件${pricePart}`;
       } else {
         capsule.classList.remove('active');
       }
@@ -1341,20 +1679,21 @@
     function submitNewOrder() {
       const name = document.getElementById('f-name').value.trim();
       const phone = document.getElementById('f-phone').value.trim();
-      
+      const address = document.getElementById('f-address').value.trim();
+
       // 嚴謹的錯誤防呆與震動提醒
-      if (!name) { 
-        shake('f-name'); 
-        return showToast("請填寫收件人姓名"); 
+      if (!name) {
+        shake('f-name');
+        return showToast("請填寫收件人姓名");
       }
-      if (phone.length < 8) { 
-        shake('f-phone'); 
-        return showToast("聯絡電話格式不正確"); 
+      if (phone.replace(/[\s\-()（）]/g, '').length < 8) {
+        shake('f-phone');
+        return showToast("聯絡電話格式不正確");
       }
-      
-      const itemNames = dynamicSystemConfig[selectedBrand].items;
-      const counts = itemNames.map((_, idx) => parseInt(document.getElementById(`qty-input-${idx}`).value) || 0);
-      
+
+      const itemNames = (dynamicSystemConfig[selectedBrand] && dynamicSystemConfig[selectedBrand].items) || [];
+      const counts = itemNames.map((_, idx) => Math.max(0, parseInt(document.getElementById(`qty-input-${idx}`).value, 10) || 0));
+
       if (counts.every(v => v === 0)) {
         return showToast("請至少輸入一項產品數量");
       }
@@ -1369,55 +1708,82 @@
         brand: selectedBrand,
         name: name,
         phone: phone,
-        address: document.getElementById('f-address').value,
-        orderId: document.getElementById('f-oid').value,
-        note: document.getElementById('f-note').value,
+        address: address,
+        orderId: document.getElementById('f-oid').value.trim(),
+        note: document.getElementById('f-note').value.trim(),
         items: counts
       };
 
-      if (typeof google === 'undefined') {
-        console.log("Mock submission payload:", data);
-        setTimeout(() => { showSuccess(); }, 1800);
+      const resetBtn = () => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單`;
+        lucide.createIcons();
+      };
+
+      const onSuccess = (res) => {
+        if (res && res.result === 'success') {
+          saveContactInfo(name, phone, address);
+          const rowHint = res.rowNum ? `（已寫入第 ${res.rowNum} 列）` : '';
+          showSuccess(`${selectedBrand} 下單成功${rowHint}`);
+        } else {
+          showToast("上傳失敗：" + ((res && res.message) || "未知錯誤"), true);
+          resetBtn();
+        }
+      };
+
+      const onError = (err) => {
+        showToast("系統錯誤：" + ((err && err.message) || String(err)), true);
+        resetBtn();
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)
+          .submitOrder(data);
         return;
       }
 
-      google.script.run.withSuccessHandler(res => {
-        if (res.result === 'success') {
-          showSuccess();
-        } else {
-          showToast("上傳失敗：" + res.message);
-          btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
-          lucide.createIcons();
-        }
-      }).withFailureHandler(err => {
-        showToast("系統錯誤：" + err.message);
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
-        lucide.createIcons();
-      }).submitOrder(data);
+      if (GAS_API_URL) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submitOrder', data })
+        })
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(onError);
+        return;
+      }
+
+      console.log("Mock submission payload:", data);
+      setTimeout(() => { onSuccess({ result: 'success', rowNum: 24 }); }, 1000);
     }
 
-    function showSuccess() {
+    function showSuccess(toastMsg) {
       haptic('heavy');
       document.getElementById('success-overlay').classList.add('show');
-      
+      if (toastMsg) showToast(toastMsg, true);
+
       setTimeout(() => {
         document.getElementById('success-overlay').classList.remove('show');
         closeSheets();
         resetOrderForm();
-      }, 2000);
+      }, 1600);
     }
 
     function resetOrderForm() {
       const btn = document.getElementById('submit-btn');
       btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
-      
-      ['f-name','f-phone','f-address','f-oid','f-note'].forEach(id => {
+      btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單`;
+
+      // 清空本次單號與備註，保留常用姓名/電話/地址方便續訂下一商品
+      ['f-oid', 'f-note'].forEach(id => {
         const el = document.getElementById(id);
-        if(el) el.value = "";
+        if (el) el.value = "";
       });
+      document.querySelectorAll('.qty-manual-input').forEach(inp => { inp.value = "0"; });
+      updateOrderSummary();
       lucide.createIcons();
     }
 
@@ -1427,14 +1793,14 @@
     function searchOrders() {
       const n = document.getElementById('q-name').value.trim();
       const p = document.getElementById('q-phone').value.trim();
-      
+
       if (!n && !p) {
         return showToast("請輸入姓名或電話來檢索紀錄");
       }
 
       haptic();
       const resArea = document.getElementById('results-area');
-      
+
       resArea.innerHTML = `
         <div class="skeleton-card">
           <div class="skeleton" style="width:40%"></div>
@@ -1447,45 +1813,46 @@
         </div>
       `;
 
-      if (typeof google === 'undefined') {
-        setTimeout(() => {
-          resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--text-soft); padding:40px;">預覽模式無法讀取雲端試算表</p>`;
-        }, 1200);
-        return;
-      }
-
-      google.script.run.withSuccessHandler(orders => {
-        if (!orders || orders.length === 0) {
+      const renderOrders = (orders) => {
+        lastQueriedOrders = Array.isArray(orders) ? orders : [];
+        if (lastQueriedOrders.length === 0) {
           resArea.innerHTML = `<div style="text-align:center; padding:60px 20px; opacity:0.4;"><i data-lucide="search-x" size="56"></i><p style="font-weight:800; margin-top:16px;">查無相關訂單紀錄</p></div>`;
-          lucide.createIcons(); 
+          document.getElementById('order-badge').style.display = "none";
+          lucide.createIcons();
           return;
         }
 
         let html = "";
         let unshippedCount = 0;
-        
-        orders.forEach(o => {
-          if(o.status === '未出貨') unshippedCount++;
-          
+
+        lastQueriedOrders.forEach((o, idx) => {
+          if (o.status === '未出貨') unshippedCount++;
+
           let itH = "";
-          o.items.forEach(it => { 
-            if(it.qty > 0) {
-              itH += `<div class="record-item-row"><span>${it.name}</span><span>${it.qty} 件</span></div>`; 
+          (o.items || []).forEach(it => {
+            if (it.qty > 0) {
+              itH += `<div class="record-item-row"><span>${escapeHtml(it.name)}</span><span>${it.qty} 件</span></div>`;
             }
           });
-          
-          let shipInfo = (o.shippedDate || o.carrier) 
-            ? `<div style="margin-top: 15px; padding: 14px; background: var(--accent-soft); border-radius: 16px; color: var(--accent); font-size: 0.85rem; font-weight: 800;"><i data-lucide="truck" size="16" style="display:inline; vertical-align:middle; margin-right:6px;"></i>${o.carrier || '物流'} • ${o.shippedDate || '日期未定'} • 單號: ${o.tracking || '無'}</div>` 
+
+          const amountRow = (typeof o.amount === 'number' && !isNaN(o.amount))
+            ? `<div class="record-item-row"><span>應收貨款</span><span>$${o.amount.toLocaleString()}</span></div>`
             : "";
+
+          const shipInfo = (o.shippedDate || o.carrier || o.tracking)
+            ? `<div style="margin-top: 15px; padding: 14px; background: var(--accent-soft); border-radius: 16px; color: var(--accent); font-size: 0.85rem; font-weight: 800;"><i data-lucide="truck" size="16" style="display:inline; vertical-align:middle; margin-right:6px;"></i>${escapeHtml(o.carrier || '物流')} • ${escapeHtml(o.shippedDate || '日期未定')} • 單號: ${escapeHtml(o.tracking || '無')}</div>`
+            : "";
+
+          const safeNote = escapeHtml(o.note || '無').replace(/\n/g, '<br>');
 
           html += `
             <div class="record-card" onclick="toggleExpand(this)">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-weight:900; font-size:1.2rem;">${o.brand}</span>
-                <span class="status-badge ${o.status==='已出貨'?'shipped':'unshipped'}">${o.status}</span>
+                <span style="font-weight:900; font-size:1.2rem;">${escapeHtml(o.brand)}</span>
+                <span class="status-badge ${o.status === '已出貨' ? 'shipped' : 'unshipped'}">${escapeHtml(o.status)}</span>
               </div>
               <div style="margin-top:10px; font-size:0.85rem; font-weight:700; color:var(--text-soft);">
-                📅 訂購日: ${o.date} | 📦 合計: ${o.totalQty}件
+                📅 訂購日: ${escapeHtml(o.date || '未填')} | 📦 合計: ${o.totalQty}件
               </div>
               
               <div class="expand-details">
@@ -1495,18 +1862,19 @@
                     <span>小計數量</span>
                     <span>${o.totalQty} 件</span>
                   </div>
+                  ${amountRow}
                 </div>
                 
                 <div style="font-size:0.85rem; color:var(--text-soft); font-weight:600; line-height:1.6; padding:0 4px;">
-                  📍 收件地址: ${o.address || '未填寫'}<br>
-                  🧾 系統單號: ${o.orderId || '尚未編號'}<br>
-                  📝 備註事項: ${o.note || '無'}
+                  📍 收件地址: ${escapeHtml(o.address || '未填寫')}<br>
+                  🧾 系統單號: ${escapeHtml(o.orderId || '尚未編號')}<br>
+                  📝 備註事項: ${safeNote}
                 </div>
                 
                 ${shipInfo}
                 
                 <button class="main-btn" 
-                        onclick="openAdminSheet('${o.brand}',${o.rowNum},'${o.shippedDate}','${o.carrier}','${o.tracking}','${o.orderId}','${o.note}'); event.stopPropagation();" 
+                        onclick="openAdminSheetByIndex(${idx}); event.stopPropagation();" 
                         style="padding:14px; font-size:0.95rem; border-radius:18px; margin-top:20px; background:var(--accent-soft); color:var(--accent); box-shadow:none;">
                   編輯出貨狀態
                 </button>
@@ -1514,31 +1882,53 @@
             </div>
           `;
         });
-        
+
         resArea.innerHTML = html;
         lucide.createIcons();
-        
-        // 更新 Navbar 上的未出貨提示數字
+
         const badge = document.getElementById('order-badge');
-        if(unshippedCount > 0) { 
-          badge.innerText = unshippedCount; 
-          badge.style.display = "block"; 
-        } else { 
-          badge.style.display = "none"; 
+        if (unshippedCount > 0) {
+          badge.innerText = unshippedCount;
+          badge.style.display = "block";
+        } else {
+          badge.style.display = "none";
         }
-        
-      }).queryMyOrders(n, p);
+      };
+
+      const onSearchError = (err) => {
+        resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--danger); padding:40px;">查詢失敗：${escapeHtml((err && err.message) || String(err))}</p>`;
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(renderOrders)
+          .withFailureHandler(onSearchError)
+          .queryMyOrders(n, p);
+        return;
+      }
+
+      if (GAS_API_URL) {
+        fetch(`${GAS_API_URL}?api=orders&name=${encodeURIComponent(n)}&phone=${encodeURIComponent(p)}`)
+          .then(r => r.json())
+          .then(res => renderOrders(res.orders || []))
+          .catch(onSearchError);
+        return;
+      }
+
+      setTimeout(() => {
+        resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--text-soft); padding:40px;">預覽模式無法讀取雲端試算表</p>`;
+      }, 600);
     }
 
     function toggleExpand(el) {
       haptic();
       const isExpanded = el.classList.contains('expanded');
-      
+
       // 收起其他已展開的卡片
       document.querySelectorAll('.record-card').forEach(c => {
         c.classList.remove('expanded');
       });
-      
+
       // 展開當前卡片
       if (!isExpanded) {
         el.classList.add('expanded');
@@ -1548,6 +1938,12 @@
     /************************************************
      * 15. 出貨狀態更新抽屜 (Admin)
      ************************************************/
+    function openAdminSheetByIndex(idx) {
+      const o = lastQueriedOrders[idx];
+      if (!o) return;
+      openAdminSheet(o.brand, o.rowNum, o.shippedDate, o.carrier, o.tracking, o.orderId, o.note);
+    }
+
     function openAdminSheet(b, r, sd, c, t, oid, n) {
       haptic();
       document.getElementById('edit-brand').value = b;
@@ -1557,41 +1953,69 @@
       document.getElementById('u-track').value = t || "";
       document.getElementById('u-oid').value = oid || "";
       document.getElementById('u-note').value = n || "";
-      
+
       document.getElementById('sheet-overlay').classList.add('visible');
       document.getElementById('admin-sheet').classList.add('visible');
-      
+
       refreshInputsList();
     }
 
     function updateOrder() {
       const b = document.getElementById('edit-brand').value;
-      const r = parseInt(document.getElementById('edit-row').value);
-      
+      const r = parseInt(document.getElementById('edit-row').value, 10);
+      const shippedDate = document.getElementById('u-date').value;
+      const carrier = document.getElementById('u-carrier').value;
+      const tracking = document.getElementById('u-track').value;
+      const orderId = document.getElementById('u-oid').value;
+      const note = document.getElementById('u-note').value;
+
       const btn = document.getElementById('update-btn');
-      btn.disabled = true; 
+      btn.disabled = true;
       btn.innerText = "正在儲存變更...";
       haptic();
 
-      google.script.run.withSuccessHandler(res => {
-        btn.disabled = false; 
-        btn.innerText = "儲存更新";
-        
-        if (res.result === 'success') {
+      const onDone = (res) => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="save" size="24"></i> 儲存更新`;
+        lucide.createIcons();
+
+        if (res && res.result === 'success') {
           showToast("更新成功", false);
           closeSheets();
-          searchOrders(); // 自動重新整理列表
+          searchOrders();
         } else {
-          showToast("更新失敗: " + res.message);
+          showToast("更新失敗: " + ((res && res.message) || "未知錯誤"), true);
         }
-      }).updateShippingInfo(
-        b, r, 
-        document.getElementById('u-date').value, 
-        document.getElementById('u-carrier').value, 
-        document.getElementById('u-track').value, 
-        document.getElementById('u-oid').value, 
-        document.getElementById('u-note').value
-      );
+      };
+
+      const onErr = (err) => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="save" size="24"></i> 儲存更新`;
+        lucide.createIcons();
+        showToast("更新錯誤: " + ((err && err.message) || String(err)), true);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onDone)
+          .withFailureHandler(onErr)
+          .updateShippingInfo(b, r, shippedDate, carrier, tracking, orderId, note);
+        return;
+      }
+
+      if (GAS_API_URL) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'updateShippingInfo', brand: b, rowNum: r, shippedDate, carrier, tracking, orderId, note })
+        })
+          .then(res => res.json())
+          .then(onDone)
+          .catch(onErr);
+        return;
+      }
+
+      onErr({ message: "預覽模式無法更新試算表" });
     }
 
     /************************************************
@@ -1726,22 +2150,27 @@
      * 18. 系統生命週期與 LIFF 啟動
      ************************************************/
     window.addEventListener('DOMContentLoaded', () => {
-      // 呼叫後端獲取系統配置
+      // 還原常用聯絡資訊並呼叫後端獲取即時系統配置
+      restoreContactInfo();
       loadSystemConfig();
       initParticles();
       refreshInputsList();
       
-      // LINE LIFF 初始化
-      liff.init({ liffId: "2009830086-be7xTyPC" }).then(() => {
-        if (liff.isLoggedIn()) {
-          liff.getProfile().then(p => {
-            if(p.displayName) {
-              document.getElementById('f-name').value = p.displayName;
-              document.getElementById('q-name').value = p.displayName;
-            }
-          }).catch(e => console.log("LIFF Profile error:", e));
-        }
-      }).catch(err => console.log("LIFF initialization failed:", err));
+      // LINE LIFF 初始化（僅於姓名欄空白時自動帶入，不覆蓋已記憶的收件人姓名）
+      if (typeof liff !== 'undefined') {
+        liff.init({ liffId: "2009830086-be7xTyPC" }).then(() => {
+          if (liff.isLoggedIn()) {
+            liff.getProfile().then(p => {
+              if (p.displayName) {
+                const fn = document.getElementById('f-name');
+                const qn = document.getElementById('q-name');
+                if (fn && !fn.value) fn.value = p.displayName;
+                if (qn && !qn.value) qn.value = p.displayName;
+              }
+            }).catch(e => console.log("LIFF Profile error:", e));
+          }
+        }).catch(err => console.log("LIFF initialization failed:", err));
+      }
     });
   </script>
 </body>

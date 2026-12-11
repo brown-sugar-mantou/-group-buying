@@ -1017,6 +1017,13 @@
         <div class="section-head"><span class="section-label">4. 收件與備註資訊</span></div>
         <div class="ios-card">
           <div class="ios-row">
+            <label class="form-label" for="os-date">訂單日期</label>
+            <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:1;">
+              <button type="button" class="preset-btn" style="padding:5px 10px; font-size:12px;" onclick="setTodayOrderDate()">今天</button>
+              <input id="os-date" class="form-input" type="date" style="flex:0 1 auto; width:auto;">
+            </div>
+          </div>
+          <div class="ios-row">
             <label class="form-label" for="os-name">收件人</label>
             <input id="os-name" class="form-input" type="text" enterkeyhint="next" placeholder="團主姓名（必填）">
           </div>
@@ -1154,7 +1161,7 @@
           </div>
           <div class="ios-row">
             <span class="form-label">介面版本</span>
-            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.1 優化極速版</span>
+            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.2 優化極速版</span>
           </div>
         </div>
       </div>
@@ -2519,6 +2526,8 @@
       if (state.pendingBuyerPrefill) {
         fillContactInputs(state.pendingBuyerPrefill);
         state.pendingBuyerPrefill = null;
+        const dateEl = document.getElementById("os-date");
+        if (dateEl) dateEl.value = getTodayISO();
       } else {
         clearOrderContact(true);
       }
@@ -2526,6 +2535,12 @@
       renderOrderSheetItems();
       openSheet("order-sheet");
       document.getElementById("os-body").scrollTop = 0;
+    }
+
+    function setTodayOrderDate() {
+      haptic();
+      const dateEl = document.getElementById("os-date");
+      if (dateEl) dateEl.value = getTodayISO();
     }
 
     function renderQuickNoteChips() {
@@ -2615,6 +2630,8 @@
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
+      const dateEl = document.getElementById("os-date");
+      if (dateEl) dateEl.value = getTodayISO();
       const dd = document.getElementById("os-buyer-dropdown");
       if (dd) dd.classList.add("hidden");
       renderQuickNoteChips();
@@ -2758,6 +2775,8 @@
     function submitNewOrder(keepOpen) {
       if (state.submittingOrder) return;
       const cfg = state.config[state.orderBrand];
+      const orderDateEl = document.getElementById("os-date");
+      const orderDate = (orderDateEl && orderDateEl.value ? orderDateEl.value : getTodayISO()).trim();
       const name = document.getElementById("os-name").value.trim();
       const phoneInput = document.getElementById("os-phone");
       const phone = formatPhoneDash(phoneInput.value);
@@ -2783,6 +2802,7 @@
 
       const payload = {
         brand: state.orderBrand,
+        orderDate,
         name,
         phone,
         address,

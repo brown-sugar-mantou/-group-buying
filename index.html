@@ -2,8 +2,8 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>樂鎂團購｜iOS 系統商操作台 v6.0</title>
-  <meta name="description" content="樂鎂團購 iOS 原生風格系統商操作台：即時連動試算表、全站待出貨佇列、批發箱數快選建單與一指物流出貨。">
+  <title>樂鎂團購｜iOS 系統商操作台 v7.0</title>
+  <meta name="description" content="樂鎂團購 iOS 原生風格系統商操作台：手機極速填表、各口味叫貨彙整、同客併單提醒、自動運費、託運單列印與廠商對帳。">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -17,7 +17,7 @@
 
   <style>
     /*************************************************************************
-     * 1. iOS 18 Human Interface Guidelines Design System
+     * 1. iOS 18 Native System Operator Design Tokens
      *************************************************************************/
     :root {
       --bg: #F2F2F7;
@@ -36,7 +36,9 @@
       --orange-soft: rgba(255, 149, 0, 0.14);
       --red: #FF3B30;
       --red-soft: rgba(255, 59, 48, 0.12);
-      --glass: rgba(249, 249, 251, 0.86);
+      --indigo: #5856D6;
+      --indigo-soft: rgba(88, 86, 214, 0.13);
+      --glass: rgba(249, 249, 251, 0.88);
       --backdrop: rgba(0, 0, 0, 0.36);
       --seg-active: #FFFFFF;
       --seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
@@ -60,7 +62,9 @@
       --orange-soft: rgba(255, 159, 10, 0.20);
       --red: #FF453A;
       --red-soft: rgba(255, 69, 58, 0.20);
-      --glass: rgba(28, 28, 30, 0.88);
+      --indigo: #7D7AFF;
+      --indigo-soft: rgba(125, 122, 255, 0.22);
+      --glass: rgba(28, 28, 30, 0.90);
       --backdrop: rgba(0, 0, 0, 0.65);
       --seg-active: #3A3A3C;
       --seg-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -86,6 +90,11 @@
     button, input, textarea, select {
       font-family: inherit;
       color: inherit;
+    }
+
+    /* 關鍵：全站輸入框統一 16px，徹底防止 iPhone Safari 點擊自動放大畫面 */
+    input, textarea, select {
+      font-size: 16px !important;
     }
 
     button {
@@ -139,7 +148,7 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--sub);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -199,10 +208,10 @@
 
     .main-content {
       flex: 1;
-      padding: 16px 16px calc(var(--tab-height) + env(safe-area-inset-bottom) + 28px);
+      padding: 16px 16px calc(var(--tab-height) + env(safe-area-inset-bottom) + 32px);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .tab-bar {
@@ -256,7 +265,7 @@
     }
 
     /*************************************************************************
-     * 3. iOS Core Components (Cards, Inset Grouped Lists, Pills, Segments)
+     * 3. iOS Core Components
      *************************************************************************/
     .ios-card {
       background: var(--card);
@@ -275,19 +284,21 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 4px 7px;
+      gap: 8px;
     }
 
     .section-label {
       font-size: 12px;
       font-weight: 700;
       color: var(--sub);
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
     }
 
     .section-action {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--blue);
+      flex-shrink: 0;
     }
 
     .kpi-grid {
@@ -299,15 +310,15 @@
     .kpi-card {
       background: var(--card);
       border-radius: 14px;
-      padding: 12px 12px 11px;
+      padding: 12px 11px 11px;
       cursor: pointer;
       transition: transform 0.15s ease;
     }
     .kpi-card:active { transform: scale(0.97); }
     .kpi-title { font-size: 12px; font-weight: 600; color: var(--sub); }
-    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; }
+    .kpi-value { font-size: 23px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; }
     .kpi-value.orange { color: var(--orange); }
-    .kpi-value.blue { color: var(--blue); font-size: 20px; margin-top: 7px; }
+    .kpi-value.blue { color: var(--blue); font-size: 19px; margin-top: 7px; }
     .kpi-sub { font-size: 11px; color: var(--sub); margin-top: 2px; }
 
     .ios-row {
@@ -315,15 +326,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: 12px 15px;
       min-height: 52px;
       transition: background 0.15s ease;
     }
     .ios-row:not(:last-child)::after {
       content: "";
       position: absolute;
-      left: 16px;
+      left: 15px;
       right: 0;
       bottom: 0;
       height: 0.5px;
@@ -334,8 +345,23 @@
 
     .row-main { min-width: 0; flex: 1; }
     .row-title { font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .row-sub { font-size: 12px; color: var(--sub); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 12px; color: var(--sub); margin-top: 3px; line-height: 1.4; }
+    .row-sub.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .star-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sub);
+      flex-shrink: 0;
+      font-size: 17px;
+      margin-left: -4px;
+    }
+    .star-btn.pinned { color: #FF9500; }
 
     .badge {
       display: inline-flex;
@@ -349,8 +375,9 @@
     .badge-orange { background: var(--orange-soft); color: var(--orange); }
     .badge-green { background: var(--green-soft); color: var(--green); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
     .badge-red { background: var(--red-soft); color: var(--red); }
-    .badge-neutral { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: 11px; }
+    .badge-neutral { background: var(--fill); color: var(--sub); border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 600; }
 
     .search-wrap {
       position: relative;
@@ -366,13 +393,12 @@
     }
     .ios-search {
       width: 100%;
-      height: 40px;
-      padding: 0 12px 0 36px;
+      height: 42px;
+      padding: 0 12px 0 38px;
       border-radius: 12px;
       background: var(--fill);
       border: none;
       outline: none;
-      font-size: 14px;
       font-weight: 500;
       color: var(--text);
     }
@@ -409,6 +435,7 @@
       gap: 2px;
     }
     .ios-segmented.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .ios-segmented.cols-3 { grid-template-columns: repeat(3, 1fr); }
     .ios-segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
     .ios-seg-btn {
       padding: 7px 6px;
@@ -437,11 +464,12 @@
     }
     .info-banner.orange { background: var(--orange-soft); color: var(--orange); }
     .info-banner.blue { background: var(--blue-soft); color: var(--blue); }
+    .info-banner.indigo { background: var(--indigo-soft); color: var(--indigo); cursor: pointer; }
     .info-banner.green { background: var(--green-soft); color: var(--green); }
     .info-banner.red { background: var(--red-soft); color: var(--red); }
 
     /*************************************************************************
-     * 4. Order Cards in Fulfillment Queue & History
+     * 4. Order Cards, Flavor Chips & Action Buttons
      *************************************************************************/
     .order-card {
       background: var(--card);
@@ -474,9 +502,11 @@
       display: flex;
       gap: 8px;
       padding-top: 2px;
+      flex-wrap: wrap;
     }
     .btn-primary-sm {
       flex: 1;
+      min-width: 110px;
       padding: 10px 12px;
       border-radius: 11px;
       background: var(--blue);
@@ -484,17 +514,21 @@
       font-size: 13px;
       font-weight: 700;
       text-align: center;
-      transition: opacity 0.15s ease;
     }
     .btn-primary-sm:active { opacity: 0.8; }
     .btn-soft-sm {
-      padding: 10px 13px;
+      padding: 10px 12px;
       border-radius: 11px;
       background: var(--fill);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
+    }
+    .btn-soft-sm.printed {
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 700;
     }
     .btn-soft-sm:active { opacity: 0.7; }
     .btn-blue-soft-sm {
@@ -509,7 +543,7 @@
     }
 
     /*************************************************************************
-     * 5. iOS Bottom Sheets (Order Entry, Fulfillment, Settings)
+     * 5. iOS Bottom Sheets + Sticky Thumb Footer + Keyboard Helper Bar
      *************************************************************************/
     .sheet-overlay {
       position: fixed;
@@ -530,7 +564,7 @@
       bottom: 0;
       width: 100%;
       max-width: 560px;
-      max-height: 92vh;
+      max-height: 94vh;
       transform: translate(-50%, 104%);
       background: var(--bg);
       color: var(--text);
@@ -572,17 +606,71 @@
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 16px 16px calc(env(safe-area-inset-bottom) + 28px);
+      padding: 14px 16px 26px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
+
+    /* 固定在建單抽屜最底部的單手拇指操作列（免滑到底就能送出） */
+    .sheet-sticky-footer {
+      flex-shrink: 0;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--sep);
+      padding: 10px 16px calc(env(safe-area-inset-bottom) + 10px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sticky-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sticky-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+    }
+
+    /* 鍵盤上方快捷跳格列 */
+    .kb-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 100%);
+      width: 100%;
+      max-width: 560px;
+      z-index: 95;
+      background: var(--elevated);
+      border-top: 0.5px solid var(--sep);
+      padding: 8px 14px calc(env(safe-area-inset-bottom) + 8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+    .kb-bar.visible { transform: translate(-50%, 0); }
+    .kb-group { display: flex; gap: 10px; }
+    .kb-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--fill);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .kb-btn.done { background: var(--blue); color: #FFFFFF; }
 
     .form-label {
       font-size: 13px;
       font-weight: 600;
       color: var(--sub);
-      width: 76px;
+      width: 74px;
       flex-shrink: 0;
     }
     .form-input {
@@ -590,7 +678,6 @@
       border: none;
       background: transparent;
       outline: none;
-      font-size: 15px;
       font-weight: 500;
       color: var(--text);
       text-align: right;
@@ -601,7 +688,6 @@
       border: none;
       background: transparent;
       outline: none;
-      font-size: 14px;
       font-weight: 500;
       color: var(--text);
       text-align: right;
@@ -610,10 +696,10 @@
     }
 
     .qty-item-block {
-      padding: 13px 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       position: relative;
     }
     .qty-item-block:not(:last-child)::after {
@@ -638,12 +724,12 @@
       flex-shrink: 0;
     }
     .step-btn {
-      width: 34px;
-      height: 36px;
-      border-radius: 9px;
+      width: 36px;
+      height: 38px;
+      border-radius: 10px;
       background: var(--fill);
       color: var(--text);
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -651,13 +737,12 @@
     }
     .step-btn:active { background: var(--blue-soft); color: var(--blue); }
     .qty-input {
-      width: 68px;
-      height: 36px;
-      border-radius: 9px;
+      width: 72px;
+      height: 38px;
+      border-radius: 10px;
       background: var(--fill);
       border: 1.5px solid transparent;
       text-align: center;
-      font-size: 15px;
       font-weight: 700;
       color: var(--blue);
       outline: none;
@@ -670,35 +755,42 @@
       gap: 6px;
     }
     .preset-btn {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       background: var(--blue-soft);
       color: var(--blue);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
     }
     .preset-btn.clear { background: var(--fill); color: var(--sub); }
+    .preset-btn.note-chip { background: var(--card); border: 0.5px solid var(--sep); color: var(--text); font-weight: 600; font-size: 12px; }
+    .preset-btn.note-chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
     .preset-btn:active { opacity: 0.7; }
+
+    .buyer-dropdown {
+      background: var(--card);
+      border-radius: 12px;
+      border: 0.5px solid var(--sep);
+      overflow: hidden;
+      margin-top: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
 
     .sheet-cta-primary {
       width: 100%;
-      padding: 14px;
-      border-radius: 13px;
+      padding: 13px 12px;
+      border-radius: 12px;
       background: var(--blue);
       color: #FFFFFF;
       font-size: 15px;
       font-weight: 700;
       text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
     }
     .sheet-cta-primary:disabled { opacity: 0.55; cursor: not-allowed; }
     .sheet-cta-secondary {
       width: 100%;
-      padding: 13px;
-      border-radius: 13px;
+      padding: 13px 10px;
+      border-radius: 12px;
       background: var(--blue-soft);
       color: var(--blue);
       font-size: 14px;
@@ -707,8 +799,8 @@
     }
     .sheet-cta-muted {
       width: 100%;
-      padding: 13px;
-      border-radius: 13px;
+      padding: 13px 12px;
+      border-radius: 12px;
       background: var(--fill);
       color: var(--text);
       font-size: 14px;
@@ -724,7 +816,7 @@
       top: calc(env(safe-area-inset-top) + 12px);
       left: 50%;
       transform: translate(-50%, -110px);
-      z-index: 100;
+      z-index: 120;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       max-width: 92vw;
@@ -767,7 +859,7 @@
     .empty-state {
       background: var(--card);
       border-radius: 14px;
-      padding: 36px 20px;
+      padding: 34px 20px;
       text-align: center;
       color: var(--sub);
       font-size: 14px;
@@ -801,7 +893,7 @@
           <button class="icon-pill-btn" id="btn-sync" onclick="syncFromBackend(true)" title="重新同步試算表" aria-label="重新同步試算表">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
-          <button class="icon-pill-btn" onclick="openSettingsSheet()" title="設定與外觀" aria-label="設定與外觀">
+          <button class="icon-pill-btn" onclick="openSettingsSheet()" title="外觀與設定" aria-label="外觀與設定">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
           <button class="primary-pill-btn" onclick="switchTab('order')">
@@ -843,7 +935,7 @@
         <span class="tab-icon-wrap">
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </span>
-        <span class="tab-label">客戶/查單</span>
+        <span class="tab-label">對帳/查單</span>
       </button>
     </nav>
   </div>
@@ -856,10 +948,19 @@
     </div>
   </div>
 
+  <!-- Keyboard Quick Navigation Bar (上一格 / 下一格 / 完成) -->
+  <div id="kb-bar" class="kb-bar">
+    <div class="kb-group">
+      <button type="button" class="kb-btn" onmousedown="event.preventDefault()" onclick="focusAdjacentInput(-1)">↑ 上一格</button>
+      <button type="button" class="kb-btn" onmousedown="event.preventDefault()" onclick="focusAdjacentInput(1)">↓ 下一格</button>
+    </div>
+    <button type="button" class="kb-btn done" onmousedown="event.preventDefault()" onclick="dismissKeyboard()">完成</button>
+  </div>
+
   <!-- Shared Sheet Overlay -->
   <div id="sheet-overlay" class="sheet-overlay" onclick="closeAllSheets()"></div>
 
-  <!-- SHEET 1: Wholesale Order Entry -->
+  <!-- SHEET 1: Mobile-Optimized Wholesale Order Entry -->
   <div id="order-sheet" class="ios-sheet" role="dialog" aria-modal="true">
     <div class="sheet-header">
       <button class="sheet-header-btn" onclick="closeAllSheets()">取消</button>
@@ -867,58 +968,87 @@
         <div id="os-title" class="sheet-title">商品名稱</div>
         <div id="os-subtitle" class="sheet-sub">自動寫入未出貨空白列</div>
       </div>
-      <button class="sheet-header-btn bold" id="os-top-submit" onclick="submitNewOrder(false)">送出</button>
+      <button class="sheet-header-btn bold" onclick="clearOrderContact()">清空</button>
     </div>
 
     <div id="os-body" class="sheet-body">
       <div id="os-rule-banner" class="info-banner orange hidden"></div>
-      <div id="os-threshold-banner" class="info-banner hidden"></div>
 
+      <!-- 品項數量與箱數快選 -->
       <div>
-        <div class="section-head"><span class="section-label">品項數量（支援箱數快選與手動輸入）</span></div>
+        <div class="section-head"><span class="section-label">1. 點箱數或填數量</span></div>
         <div id="os-items" class="ios-card"></div>
       </div>
 
-      <div id="os-buyers-section" class="hidden">
-        <div class="section-head">
-          <span class="section-label">常客 / 分倉一鍵帶入</span>
-          <button class="section-action" onclick="clearOrderContact()">清空收件欄</button>
-        </div>
-        <div id="os-buyer-chips" class="pill-strip no-scrollbar"></div>
-      </div>
-
+      <!-- 運費自動試算＋一鍵免運 -->
       <div>
         <div class="section-head">
-          <span class="section-label">收件與單號資訊</span>
-          <button class="section-action" onclick="clearOrderContact()">清空</button>
+          <span class="section-label">2. 運費（自動試算並寫入試算表）</span>
+          <button type="button" id="os-free-toggle" class="section-action" onclick="toggleOrderFreeOverride()">切換免運 $0</button>
         </div>
         <div class="ios-card">
           <div class="ios-row">
-            <label class="form-label" for="os-name">收件人</label>
-            <input id="os-name" class="form-input" type="text" placeholder="團主姓名（必填）">
-          </div>
-          <div class="ios-row">
-            <label class="form-label" for="os-phone">聯絡電話</label>
-            <input id="os-phone" class="form-input" type="tel" placeholder="09xx-xxxxxx（必填）">
-          </div>
-          <div class="ios-row">
-            <label class="form-label" for="os-oid">單號/倉別</label>
-            <input id="os-oid" class="form-input" type="text" placeholder="例：大雅、溪崑、L0055（選填）">
-          </div>
-          <div class="ios-row">
-            <label class="form-label" for="os-address">收件地址</label>
-            <input id="os-address" class="form-input" type="text" placeholder="完整配送地址（選填）">
-          </div>
-          <div class="ios-row" style="align-items:flex-start;">
-            <label class="form-label" for="os-note" style="padding-top:3px;">備註</label>
-            <textarea id="os-note" class="form-textarea" rows="2" placeholder="收貨時段 / 急單提醒（選填）"></textarea>
+            <span id="os-fee-hint" style="font-size:13px; font-weight:600; color:var(--sub);">依規則自動試算</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:14px; font-weight:700; color:var(--sub);">$</span>
+              <input id="os-fee-input" type="number" min="0" inputmode="numeric" enterkeyhint="next" value="0" oninput="onManualFeeInput(this.value)" onclick="this.select()" style="width:82px; height:36px; border-radius:9px; background:var(--fill); border:none; text-align:center; font-weight:700; color:var(--blue); outline:none;">
+            </div>
           </div>
         </div>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button id="os-btn-primary" class="sheet-cta-primary" onclick="submitNewOrder(false)">確認建單並寫入試算表</button>
-        <button id="os-btn-continue" class="sheet-cta-secondary" onclick="submitNewOrder(true)">送出並繼續建下一筆（連續抄單）</button>
+      <!-- 1字搜尋常客／分倉 -->
+      <div>
+        <div class="section-head">
+          <span class="section-label">3. 找常客 / 分倉（打 1 字直接帶入）</span>
+        </div>
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="os-buyer-search" class="ios-search" type="text" enterkeyhint="search" oninput="renderBuyerSearchMatches(this.value)" placeholder="輸入 1 字找客人或分倉（例：劉、范、大雅）">
+        </div>
+        <div id="os-buyer-dropdown" class="buyer-dropdown hidden"></div>
+        <div id="os-buyer-chips" class="pill-strip no-scrollbar" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- 收件人表單 -->
+      <div>
+        <div class="section-head"><span class="section-label">4. 收件與備註資訊</span></div>
+        <div class="ios-card">
+          <div class="ios-row">
+            <label class="form-label" for="os-name">收件人</label>
+            <input id="os-name" class="form-input" type="text" enterkeyhint="next" placeholder="團主姓名（必填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-phone">電話</label>
+            <input id="os-phone" class="form-input" type="tel" enterkeyhint="next" placeholder="09xx-xxxxxx（必填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-oid">單號/倉別</label>
+            <input id="os-oid" class="form-input" type="text" enterkeyhint="next" placeholder="大雅、溪崑、L0055（選填）">
+          </div>
+          <div class="ios-row">
+            <label class="form-label" for="os-address">收件地址</label>
+            <input id="os-address" class="form-input" type="text" enterkeyhint="next" placeholder="完整配送地址（選填）">
+          </div>
+          <div class="ios-row" style="align-items:flex-start;">
+            <label class="form-label" for="os-note" style="padding-top:3px;">備註</label>
+            <textarea id="os-note" class="form-textarea" rows="2" enterkeyhint="done" placeholder="點下方常用標籤或手動輸入"></textarea>
+          </div>
+        </div>
+        <!-- 高頻備註一指快選標籤 -->
+        <div id="os-note-chips" class="preset-row" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- 底部固定拇指送出列（不用滑到底就能直接送出） -->
+    <div class="sheet-sticky-footer">
+      <div class="sticky-summary-row">
+        <span id="os-sticky-status" style="color:var(--sub);">請先選擇數量</span>
+        <span id="os-sticky-total" style="color:var(--blue);">$0</span>
+      </div>
+      <div class="sticky-btn-row">
+        <button id="os-btn-continue" class="sheet-cta-secondary" onclick="submitNewOrder(true)">送出並續建</button>
+        <button id="os-btn-primary" class="sheet-cta-primary" onclick="submitNewOrder(false)">確認建單</button>
       </div>
     </div>
   </div>
@@ -931,7 +1061,7 @@
         <div id="ss-title" class="sheet-title">出貨作業</div>
         <div id="ss-sub" class="sheet-sub">第 0 列</div>
       </div>
-      <button class="sheet-header-btn bold" id="ss-top-save" onclick="saveShipment(false)">儲存</button>
+      <button class="sheet-header-btn bold" onclick="saveShipment(false)">儲存</button>
     </div>
 
     <div class="sheet-body">
@@ -943,12 +1073,12 @@
           <div class="ios-row">
             <label class="form-label" for="ss-date">出貨日期</label>
             <div style="display:flex; align-items:center; gap:8px;">
-              <input id="ss-date" type="date" style="border:none; background:transparent; font-size:15px; font-weight:600; outline:none;">
+              <input id="ss-date" type="date" style="border:none; background:transparent; font-weight:600; outline:none;">
               <button class="preset-btn" onclick="setTodayShipDate()">今天</button>
             </div>
           </div>
 
-          <div style="padding:12px 16px; display:flex; flex-direction:column; gap:10px; position:relative;">
+          <div style="padding:12px 15px; display:flex; flex-direction:column; gap:10px;">
             <div style="font-size:12px; font-weight:600; color:var(--sub);">貨運業者（一指切換）</div>
             <div id="ss-carrier-seg" class="ios-segmented cols-4">
               <button type="button" class="ios-seg-btn active" onclick="selectCarrierSeg('新竹')">新竹</button>
@@ -966,15 +1096,15 @@
 
           <div class="ios-row" style="border-top:0.5px solid var(--sep);">
             <label class="form-label" for="ss-track">追蹤單號</label>
-            <input id="ss-track" class="form-input" type="text" placeholder="輸入物流追蹤單號" oninput="updateLinePreview()">
+            <input id="ss-track" class="form-input" type="text" enterkeyhint="next" placeholder="輸入物流追蹤單號" oninput="updateLinePreview()">
           </div>
           <div class="ios-row">
             <label class="form-label" for="ss-oid">單號/倉別</label>
-            <input id="ss-oid" class="form-input" type="text" placeholder="修改單號（選填）" oninput="updateLinePreview()">
+            <input id="ss-oid" class="form-input" type="text" enterkeyhint="next" placeholder="修改單號（選填）" oninput="updateLinePreview()">
           </div>
           <div class="ios-row">
             <label class="form-label" for="ss-note">備註</label>
-            <input id="ss-note" class="form-input" type="text" placeholder="修改備註（選填）">
+            <input id="ss-note" class="form-input" type="text" enterkeyhint="done" placeholder="修改備註（選填）">
           </div>
         </div>
       </div>
@@ -991,13 +1121,13 @@
     </div>
   </div>
 
-  <!-- SHEET 3: Connection & Appearance Settings -->
+  <!-- SHEET 3: Appearance & Cache Settings (No URL Input UI) -->
   <div id="settings-sheet" class="ios-sheet" role="dialog" aria-modal="true">
     <div class="sheet-header">
       <button class="sheet-header-btn" onclick="closeAllSheets()">完成</button>
       <div class="sheet-header-center">
         <div class="sheet-title">系統設定</div>
-        <div class="sheet-sub">外觀與雲端連線</div>
+        <div class="sheet-sub">外觀與連線狀態</div>
       </div>
       <span style="min-width:44px;"></span>
     </div>
@@ -1020,6 +1150,10 @@
             <span class="form-label">後端狀態</span>
             <span id="set-mode-label" style="font-size:13px; font-weight:700; color:var(--green);">已連線</span>
           </div>
+          <div class="ios-row">
+            <span class="form-label">介面版本</span>
+            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.0 手機極速版</span>
+          </div>
         </div>
       </div>
 
@@ -1039,50 +1173,51 @@
 
   <script>
     /*************************************************************************
-     * 1. Configuration & State
+     * 1. Hardcoded Backend URL, Quick Note Chips & State
      *************************************************************************/
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwHBNqX3ZuPQlnJUAHy7r3bfuUrKg4q4M6RZBTfzVpvW-VkFfyAo92YOwy6m16fq0rGlg/exec";
     const STORAGE_KEYS = {
-      THEME: "gb_ios_theme_v6",
+      THEME: "gb_ios_theme_v7",
+      PINNED_BRANDS: "gb_pinned_brands_v7",
       LOCAL_BUYERS: "gb_local_buyers_v6",
       LAST_CONTACT: "gb_last_contact_v6"
     };
-
-    const DEMO_CONFIG = {
-      "薑母原汁": { items: ["薑母原汁 420ml (瓶)"], prices: [70], rule: "60瓶/箱.倍數含運.未達或無倍數出貨運費250元", boxSize: 60, freeType: "multiple", shippingFee: 250, unit: "瓶" },
-      "醜饅頭": { items: ["Ａ牛奶", "Ｂ奇亞亞麻籽黑糖", "C蔓越莓芝麻"], prices: [62, 62, 62], rule: "350克/包（10顆/包）、40以上免運、未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
-      "醜饅頭2.0": { items: ["A芋頭籤", "B南瓜 紅蘿蔔", "C桂圓 紅棗", "D起司包"], prices: [67, 67, 67, 67], rule: "350克/包（10顆/包）、40以上免運，未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
-      "醜饅頭3.0": { items: ["Ａ原味", "Ｂ黑糖"], prices: [65, 65], rule: "400克/包（5顆/包）、40包以上免運，未達補運220元", boxSize: 40, freeType: "min", shippingFee: 220, unit: "包" },
-      "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"], prices: [75, 75, 75], rule: "40包以上免運，未達運費130元", boxSize: 40, freeType: "min", shippingFee: 130, unit: "包" },
-      "樹薯": { items: ["訂購數量(包)"], prices: [60], rule: "40以上免運，未滿運費200元", boxSize: 40, freeType: "min", shippingFee: 200, unit: "包" },
-      "切塊地瓜": { items: ["A紅肉 1000g/包", "B黃肉 1000g/包", "C紫心 850g/包"], prices: [65, 65, 70], rule: "20包/箱、倍數出貨，不足&無倍數出貨，運費270元", boxSize: 20, freeType: "multiple", shippingFee: 270, unit: "包" },
-      "米香花生糖": { items: ["Ａ胚芽米(包)", "Ｂ五穀米(包)"], prices: [78, 78], rule: "箱入數48包，未達48包運費200元，48包以上免運", boxSize: 48, freeType: "min", shippingFee: 200, unit: "包" },
-      "米香花生*5種": { items: ["香菜花生", "Ａ胚芽米", "Ｂ海苔", "C蕎麥", "D小麥"], prices: [55, 55, 55, 55, 55], rule: "箱入數48包，未達48包運費200元", boxSize: 48, freeType: "min", shippingFee: 200, unit: "包" },
-      "芋頭": { items: ["訂購數量(包)"], prices: [66], rule: "40包倍數免運，不足或不足倍數補差價 $220/箱", boxSize: 40, freeType: "multiple", shippingFee: 220, unit: "包" },
-      "腐皮餅/素菜捲": { items: ["Ａ原味", "Ｂ香菜"], prices: [82, 87], rule: "小盒50-70盒免運，倍數免運，不足或無倍數 運費220元", boxSize: 50, freeType: "multiple", shippingFee: 220, unit: "盒" },
-      "黑葉蒜頭": { items: ["訂購數量(包)"], prices: [60], rule: "40/箱，不足或無倍數出貨，運費160元", boxSize: 40, freeType: "multiple", shippingFee: 160, unit: "包" }
-    };
+    const DEFAULT_PINNED_BRANDS = ["東東芋圓", "醜饅頭", "樹薯", "薑母原汁"];
+    const QUICK_NOTE_CHIPS = [
+      "平日09:00-18:00收貨",
+      "中午12:00-13:00不收貨",
+      "急單請優先出",
+      "週一、二店休",
+      "週二至六收貨",
+      "短效期注意"
+    ];
 
     const state = {
       activeTab: "dashboard",
       loading: true,
-      mode: "detecting", // "gas" | "api" | "demo"
+      mode: "detecting", // "gas" | "api"
       syncedAt: "",
       legacyBackendWarning: false,
       config: {},
       unshipped: [],
+      unsettled: [],
       frequentBuyers: [],
+      summary: null,
       searchResults: null,
       searchingHistory: false,
       brandSearch: "",
       queueBrandFilter: "全部",
+      queuePrintFilter: "all", // "all" | "unprinted" | "printed"
       queueSearch: "",
-      custSubTab: "orders",
+      custSubTab: "orders", // "orders" | "buyers" | "settle"
       custSearch: "",
+      expandedSettleBrands: {},
       pendingBuyerPrefill: null,
       // Active Order Sheet state
       orderBrand: "",
       orderQtys: [],
+      orderFeeMode: "auto", // "auto" | "free" | "manual"
+      orderManualFee: 0,
       submittingOrder: false,
       // Active Ship Sheet state
       shipTarget: null,
@@ -1091,7 +1226,7 @@
     };
 
     /*************************************************************************
-     * 2. Helpers (Escape, Haptic, Toast, Clipboard, Theme, Transport)
+     * 2. Helpers (Escape, Phone, Pinned Brands, Toast, Clipboard, Theme)
      *************************************************************************/
     function esc(s) {
       return String(s === null || s === undefined ? "" : s)
@@ -1100,6 +1235,10 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function normPhone(s) {
+      return String(s || "").replace(/[\s\-()（）]/g, "");
     }
 
     function haptic(mode) {
@@ -1145,8 +1284,7 @@
 
     function detectTransportMode() {
       if (typeof google !== "undefined" && google.script && google.script.run) return "gas";
-      if (getApiUrl()) return "api";
-      return "demo";
+      return "api";
     }
 
     function setTheme(theme) {
@@ -1163,6 +1301,26 @@
       }
     }
 
+    function getPinnedBrands() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PINNED_BRANDS);
+        return raw ? JSON.parse(raw) : DEFAULT_PINNED_BRANDS;
+      } catch (e) {
+        return DEFAULT_PINNED_BRANDS;
+      }
+    }
+
+    function togglePinBrand(brand, ev) {
+      if (ev) ev.stopPropagation();
+      haptic();
+      const cur = getPinnedBrands();
+      const idx = cur.indexOf(brand);
+      if (idx >= 0) cur.splice(idx, 1);
+      else cur.unshift(brand);
+      try { localStorage.setItem(STORAGE_KEYS.PINNED_BRANDS, JSON.stringify(cur)); } catch (e) {}
+      renderCurrentTab();
+    }
+
     function getLocalBuyers() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.LOCAL_BUYERS);
@@ -1176,12 +1334,11 @@
       if (!buyer || !buyer.name) return;
       try {
         const list = getLocalBuyers();
-        const key = (buyer.phone || "").replace(/[\s-]/g, "") + "|" + (buyer.oid || buyer.address || "").slice(0, 10);
+        const key = normPhone(buyer.phone) + "|" + (buyer.oid || buyer.address || "").slice(0, 10);
         const label = buyer.oid ? `${buyer.name} · ${buyer.oid}` : buyer.name;
         const filtered = list.filter(x => x.key !== key);
         filtered.unshift({
-          key,
-          label,
+          key, label,
           name: buyer.name,
           phone: buyer.phone || "",
           oid: buyer.oid || "",
@@ -1189,7 +1346,7 @@
           note: buyer.note || "",
           orderCount: 1
         });
-        localStorage.setItem(STORAGE_KEYS.LOCAL_BUYERS, JSON.stringify(filtered.slice(0, 20)));
+        localStorage.setItem(STORAGE_KEYS.LOCAL_BUYERS, JSON.stringify(filtered.slice(0, 25)));
         localStorage.setItem(STORAGE_KEYS.LAST_CONTACT, JSON.stringify(buyer));
       } catch (e) {}
     }
@@ -1198,7 +1355,7 @@
       const seen = new Set();
       const out = [];
       const add = (b) => {
-        const k = ((b.phone || "").replace(/[\s-]/g, "") || b.name) + "|" + (b.oid || (b.address || "").slice(0, 8));
+        const k = (normPhone(b.phone) || b.name) + "|" + (b.oid || (b.address || "").slice(0, 8));
         if (seen.has(k)) return;
         seen.add(k);
         out.push(b);
@@ -1232,21 +1389,14 @@
     }
 
     /*************************************************************************
-     * 3. Backend Synchronization (Bootstrap / Submit / Search / Ship)
+     * 3. Backend Synchronization & APIs
      *************************************************************************/
     function updateConnectionHeader() {
       const dot = document.getElementById("conn-dot");
       const label = document.getElementById("conn-label");
-      if (state.mode === "gas") {
-        dot.classList.remove("offline");
-        label.textContent = state.syncedAt ? `GAS 即時連線 · ${state.syncedAt}` : "GAS 即時連線";
-      } else if (state.mode === "api") {
-        dot.classList.remove("offline");
-        label.textContent = state.syncedAt ? `雲端 API 連線 · ${state.syncedAt}` : "雲端 API 連線";
-      } else {
-        dot.classList.add("offline");
-        label.textContent = "離線示範模式 · 點設定填入後端網址";
-      }
+      dot.classList.remove("offline");
+      const prefix = state.mode === "gas" ? "GAS 原生連線" : "雲端試算表已連線";
+      label.textContent = state.syncedAt ? `${prefix} · ${state.syncedAt}` : prefix;
     }
 
     function normalizeConfigMap(rawCfg) {
@@ -1278,171 +1428,109 @@
         state.legacyBackendWarning = false;
         state.config = normalizeConfigMap(res.config || {});
         state.unshipped = Array.isArray(res.unshipped) ? res.unshipped : [];
+        state.unsettled = Array.isArray(res.unsettled) ? res.unsettled : [];
         state.frequentBuyers = Array.isArray(res.frequentBuyers) ? res.frequentBuyers : [];
+        state.summary = res.summary || null;
         state.syncedAt = res.syncedAt || new Date().toTimeString().slice(0, 8);
         finish();
         if (isManual) {
-          showToast(`已同步 ${Object.keys(state.config).length} 項商品・${state.unshipped.length} 筆待出貨`);
+          showToast(`已同步：${state.unshipped.length} 筆待出貨・${state.unsettled.length} 筆待結帳`);
         }
       };
 
       const onError = (err) => {
         console.error("Sync error:", err);
         finish();
-        showToast("同步失敗：" + ((err && err.message) || "請檢查網路或 GAS 網址"), true);
+        showToast("同步失敗：" + ((err && err.message) || "請檢查網路或 GAS 部署權限"), true);
       };
 
       if (state.mode === "gas") {
         const runner = google.script.run;
-        // 優先呼叫 v6.0 getOperatorBootstrap；若後端尚未升級則自動降級呼叫 getSystemConfig
         if (typeof runner.getOperatorBootstrap === "function") {
-          runner
-            .withSuccessHandler(applyBootstrap)
-            .withFailureHandler(() => {
-              google.script.run
-                .withSuccessHandler(cfgStr => {
-                  state.legacyBackendWarning = true;
-                  state.config = normalizeConfigMap(typeof cfgStr === "string" ? JSON.parse(cfgStr) : cfgStr);
-                  state.syncedAt = new Date().toTimeString().slice(0, 8);
-                  finish();
-                })
-                .withFailureHandler(onError)
-                .getSystemConfig();
-            })
-            .getOperatorBootstrap();
+          runner.withSuccessHandler(applyBootstrap).withFailureHandler(onError).getOperatorBootstrap();
         } else {
-          runner
-            .withSuccessHandler(cfgStr => {
-              state.legacyBackendWarning = true;
-              state.config = normalizeConfigMap(typeof cfgStr === "string" ? JSON.parse(cfgStr) : cfgStr);
-              state.syncedAt = new Date().toTimeString().slice(0, 8);
-              finish();
-            })
-            .withFailureHandler(onError)
-            .getSystemConfig();
+          runner.withSuccessHandler(cfgStr => {
+            state.legacyBackendWarning = true;
+            state.config = normalizeConfigMap(typeof cfgStr === "string" ? JSON.parse(cfgStr) : cfgStr);
+            state.syncedAt = new Date().toTimeString().slice(0, 8);
+            finish();
+          }).withFailureHandler(onError).getSystemConfig();
         }
         return;
       }
 
-      if (state.mode === "api") {
-        fetch(`${getApiUrl()}?api=bootstrap`)
-          .then(r => {
-            if (!r.ok) throw new Error(`HTTP ${r.status}`);
-            return r.json();
-          })
-          .then(data => {
-            if (data && data.config) {
-              applyBootstrap(data);
-            } else {
-              // 向下相容舊版 ?api=config
-              state.legacyBackendWarning = true;
-              state.config = normalizeConfigMap(data);
-              state.syncedAt = new Date().toTimeString().slice(0, 8);
-              finish();
-            }
-          })
-          .catch(onError);
-        return;
-      }
+      fetch(`${getApiUrl()}?api=bootstrap`)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then(data => {
+          if (data && data.config) {
+            applyBootstrap(data);
+          } else {
+            state.legacyBackendWarning = true;
+            state.config = normalizeConfigMap(data);
+            state.syncedAt = new Date().toTimeString().slice(0, 8);
+            finish();
+          }
+        })
+        .catch(onError);
+    }
 
-      // 離線示範模式（未連線 GAS 時仍可完整操作 UI）
-      setTimeout(() => {
-        state.config = normalizeConfigMap(DEMO_CONFIG);
-        if (state.unshipped.length === 0) {
-          state.unshipped = [
-            { brand: "薑母原汁", rowNum: 24, date: "12/11", orderId: "示範分倉", customer: "範例團主", phone: "0900-000000", address: "（示範資料：請於右上角設定填入 GAS Web App 網址連線真實試算表）", note: "平日 09:00-18:00 收貨", items: [{ name: "薑母原汁 420ml (瓶)", qty: 60 }], totalQty: 60, amount: 4200, unit: "瓶", shippedDate: "", carrier: "", tracking: "", status: "未出貨" }
-          ];
+    function callPostApi(action, bodyObj, gasFnName, gasArgs) {
+      return new Promise((resolve, reject) => {
+        if (state.mode === "gas") {
+          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          if (typeof runner[gasFnName] !== "function") {
+            return reject(new Error("後端尚未更新至 v7.0，請先貼上新版 Code.gs"));
+          }
+          runner[gasFnName].apply(runner, gasArgs);
+        } else {
+          fetch(getApiUrl(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action, ...bodyObj })
+          }).then(r => r.json()).then(resolve).catch(reject);
         }
-        state.syncedAt = "示範";
-        finish();
-        if (isManual) showToast("目前為離線示範模式，請點右上設定填入 GAS 網址");
-      }, 250);
+      });
     }
 
     function apiSubmitOrder(payload) {
-      return new Promise((resolve, reject) => {
-        if (state.mode === "gas") {
-          google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).submitOrder(payload);
-        } else if (state.mode === "api") {
-          fetch(getApiUrl(), {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "submitOrder", data: payload })
-          }).then(r => r.json()).then(resolve).catch(reject);
-        } else {
-          // Demo local write
-          const cfg = state.config[payload.brand] || { items: [], prices: [], unit: "件" };
-          const totalQty = payload.items.reduce((a, b) => a + b, 0);
-          const sub = payload.items.reduce((s, q, i) => s + q * (cfg.prices[i] || 0), 0);
-          setTimeout(() => resolve({
-            result: "success",
-            brand: payload.brand,
-            rowNum: Math.floor(Math.random() * 20) + 25,
-            totalQty,
-            amount: sub,
-            order: {
-              brand: payload.brand,
-              rowNum: Math.floor(Math.random() * 20) + 25,
-              date: new Date().getMonth() + 1 + "/" + new Date().getDate(),
-              orderId: payload.orderId,
-              customer: payload.name,
-              phone: payload.phone,
-              address: payload.address,
-              note: payload.note,
-              items: cfg.items.map((n, i) => ({ name: n, qty: payload.items[i] })).filter(it => it.qty > 0),
-              totalQty,
-              amount: sub,
-              unit: cfg.unit || "件",
-              shippedDate: "",
-              carrier: "",
-              tracking: "",
-              status: "未出貨"
-            }
-          }), 350);
-        }
-      });
+      return callPostApi("submitOrder", { data: payload }, "submitOrder", [payload]);
     }
 
     function apiUpdateShipping(args) {
-      return new Promise((resolve, reject) => {
-        if (state.mode === "gas") {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            .updateShippingInfo(args.brand, args.rowNum, args.shippedDate, args.carrier, args.tracking, args.orderId, args.note);
-        } else if (state.mode === "api") {
-          fetch(getApiUrl(), {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "updateShippingInfo", ...args })
-          }).then(r => r.json()).then(resolve).catch(reject);
-        } else {
-          setTimeout(() => resolve({ result: "success", status: (args.shippedDate || args.tracking) ? "已出貨" : "未出貨" }), 250);
-        }
-      });
+      return callPostApi(
+        "updateShippingInfo",
+        args,
+        "updateShippingInfo",
+        [args.brand, args.rowNum, args.shippedDate, args.carrier, args.tracking, args.orderId, args.note]
+      );
+    }
+
+    function apiTogglePrinted(brand, rowNum, printed) {
+      return callPostApi("toggleWaybillPrinted", { brand, rowNum, printed }, "toggleWaybillPrinted", [brand, rowNum, printed]);
+    }
+
+    function apiMarkSettled(items) {
+      return callPostApi("markVendorSettled", { items }, "markVendorSettled", [items]);
     }
 
     function apiQueryOrders(keyword) {
       return new Promise((resolve, reject) => {
         if (state.mode === "gas") {
           google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).queryMyOrders(keyword, "");
-        } else if (state.mode === "api") {
+        } else {
           fetch(`${getApiUrl()}?api=orders&q=${encodeURIComponent(keyword)}`)
             .then(r => r.json())
             .then(res => resolve(res.orders || []))
             .catch(reject);
-        } else {
-          const kw = keyword.toLowerCase();
-          const matched = state.unshipped.filter(o =>
-            [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw)
-          );
-          setTimeout(() => resolve(matched), 200);
         }
       });
     }
 
     /*************************************************************************
-     * 4. Navigation & Tab Rendering
+     * 4. Navigation, Cross-Brand Overlap Detector & Tab Rendering
      *************************************************************************/
     function updateBadges() {
       const cnt = state.unshipped.length;
@@ -1455,6 +1543,18 @@
       }
     }
 
+    // 偵測同一位客人（以手機號碼比對）是否有跨品項未出貨訂單
+    function buildCrossBrandMap() {
+      const byPhone = {};
+      state.unshipped.forEach(o => {
+        const ph = normPhone(o.phone);
+        if (ph.length < 8) return;
+        if (!byPhone[ph]) byPhone[ph] = [];
+        byPhone[ph].push(o);
+      });
+      return byPhone;
+    }
+
     function switchTab(tab) {
       if (state.activeTab !== tab) haptic();
       state.activeTab = tab;
@@ -1462,7 +1562,7 @@
         dashboard: "營運總覽",
         order: "快速建單",
         queue: "待出貨佇列",
-        customers: "客戶與查單"
+        customers: "對帳與查單"
       };
       document.getElementById("nav-title").textContent = titles[tab];
       ["dashboard", "order", "queue", "customers"].forEach(t => {
@@ -1500,98 +1600,120 @@
       else if (state.activeTab === "customers") renderCustomers(container);
     }
 
-    /* ---------------- TAB 1: Dashboard ---------------- */
+    /* ---------------- TAB 1: Dashboard (Flavor Breakdown + Unsettled Entry) ---------------- */
+    function computeLiveBrandBreakdown() {
+      const brandMap = {};
+      state.unshipped.forEach(o => {
+        if (!brandMap[o.brand]) {
+          brandMap[o.brand] = {
+            brand: o.brand,
+            count: 0,
+            qty: 0,
+            amt: 0,
+            urgent: 0,
+            unprinted: 0,
+            unit: o.unit || (state.config[o.brand] && state.config[o.brand].unit) || "件",
+            itemTotals: {}
+          };
+        }
+        const b = brandMap[o.brand];
+        b.count += 1;
+        b.qty += (o.totalQty || 0);
+        if (o.amount && o.amount > 0) b.amt += o.amount;
+        if (/優先|急|拒收|不收貨/.test(o.note || "")) b.urgent += 1;
+        if (o.printed === false) b.unprinted += 1;
+        (o.items || []).forEach(it => {
+          b.itemTotals[it.name] = (b.itemTotals[it.name] || 0) + (it.qty || 0);
+        });
+      });
+      return Object.values(brandMap).sort((a, b) => b.count - a.count);
+    }
+
     function renderDashboard(el) {
       const unshipped = state.unshipped;
       const totalQty = unshipped.reduce((s, o) => s + (o.totalQty || 0), 0);
-      const totalAmt = unshipped.reduce((s, o) => s + ((o.amount && o.amount > 0) ? o.amount : 0), 0);
+      const unprintedCnt = unshipped.filter(o => o.printed === false).length;
+      const unsettledCnt = state.unsettled.length;
+      const unsettledAmt = state.unsettled.reduce((s, o) => s + (o.amount || 0), 0);
+      const breakdown = computeLiveBrandBreakdown();
 
-      const brandMap = {};
-      unshipped.forEach(o => {
-        if (!brandMap[o.brand]) {
-          brandMap[o.brand] = { count: 0, qty: 0, amt: 0, urgent: 0, unit: o.unit || (state.config[o.brand] && state.config[o.brand].unit) || "件" };
-        }
-        brandMap[o.brand].count += 1;
-        brandMap[o.brand].qty += (o.totalQty || 0);
-        if (o.amount && o.amount > 0) brandMap[o.brand].amt += o.amount;
-        if (/優先|急|拒收|不收貨/.test(o.note || "")) brandMap[o.brand].urgent += 1;
-      });
-      const brandRows = Object.keys(brandMap).sort((a, b) => brandMap[b].count - brandMap[a].count);
-
-      const demoNotice = state.mode === "demo"
-        ? `<div class="info-banner blue"><span>目前為離線示範模式，點右側填入 GAS 網址即可即時連動試算表</span><button class="section-action" onclick="openSettingsSheet()" style="flex-shrink:0;">設定</button></div>`
-        : "";
       const legacyNotice = state.legacyBackendWarning
-        ? `<div class="info-banner orange"><span>偵測到舊版 Code.gs：建單可正常運作，更新至 v6.0 後即可解鎖全站待出貨總覽。</span></div>`
+        ? `<div class="info-banner orange"><span>後端尚未升級至 v7.0，請貼上最新 Code.gs 以啟用未印託運單與廠商對帳。</span></div>`
         : "";
 
-      const breakdownHtml = brandRows.length === 0
-        ? `<div class="empty-state">${state.legacyBackendWarning ? "升級 Code.gs v6.0 後將自動顯示各商品待叫貨量" : "目前全站無待出貨訂單"}</div>`
-        : `<div class="ios-card">` + brandRows.map(bName => {
-            const info = brandMap[bName];
-            const urgentHtml = info.urgent > 0 ? `<span class="badge badge-red">急單 ${info.urgent}</span>` : "";
+      const brandHtml = breakdown.length === 0
+        ? `<div class="empty-state">目前全站沒有待出貨訂單 🎉</div>`
+        : `<div class="ios-card">` + breakdown.map(info => {
+            const urgentTag = info.urgent > 0 ? `<span class="badge badge-red">急單 ${info.urgent}</span>` : "";
+            const unprintTag = info.unprinted > 0 ? `<span class="badge badge-indigo">未印 ${info.unprinted}</span>` : "";
+            const flavors = Object.keys(info.itemTotals).map(nm => `${nm} ${info.itemTotals[nm]}`).join(" · ");
             return `
-              <div class="ios-row clickable" onclick="jumpToQueueBrand('${esc(bName)}')">
+              <div class="ios-row clickable" onclick="jumpToQueueBrand('${esc(info.brand)}')">
                 <div class="row-main">
                   <div class="row-title">
-                    <span>${esc(bName)}</span>
-                    ${urgentHtml}
+                    <span>${esc(info.brand)}</span>
+                    ${urgentTag}
+                    ${unprintTag}
                   </div>
-                  <div class="row-sub">待叫貨：<strong style="color:var(--text);">${info.qty.toLocaleString()} ${esc(info.unit)}</strong>${info.amt > 0 ? ` · $${info.amt.toLocaleString()}` : ""}</div>
+                  <div class="row-sub">
+                    <strong style="color:var(--text);">共 ${info.qty.toLocaleString()} ${esc(info.unit)}</strong>
+                    ${flavors ? `<div style="margin-top:2px; color:var(--blue); font-weight:600;">${esc(flavors)}</div>` : ""}
+                  </div>
                 </div>
                 <div class="row-right">
-                  <span class="badge badge-orange">${info.count} 筆</span>
+                  <span class="badge badge-orange">${info.count} 單</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
                 </div>
               </div>
             `;
           }).join("") + `</div>`;
 
-      const amountDisplay = totalAmt >= 10000 ? `$${(totalAmt / 10000).toFixed(1)}萬` : `$${totalAmt.toLocaleString()}`;
+      const unsettledAmtTxt = unsettledAmt >= 10000
+        ? `$${(unsettledAmt / 10000).toFixed(1)}萬`
+        : `$${unsettledAmt.toLocaleString()}`;
 
       el.innerHTML = `
-        ${demoNotice}
         ${legacyNotice}
         <div class="kpi-grid">
           <div class="kpi-card" onclick="switchTab('queue')">
             <div class="kpi-title">待出貨訂單</div>
             <div class="kpi-value orange">${unshipped.length}</div>
-            <div class="kpi-sub">筆待處理</div>
+            <div class="kpi-sub">未印託運 ${unprintedCnt} 筆</div>
           </div>
           <div class="kpi-card" onclick="switchTab('queue')">
             <div class="kpi-title">待叫貨總數</div>
             <div class="kpi-value">${totalQty.toLocaleString()}</div>
             <div class="kpi-sub">包 / 瓶 / 盒</div>
           </div>
-          <div class="kpi-card" onclick="switchTab('order')">
-            <div class="kpi-title">待出應收</div>
-            <div class="kpi-value blue">${amountDisplay}</div>
-            <div class="kpi-sub">${Object.keys(state.config).length} 項開團中</div>
+          <div class="kpi-card" onclick="jumpToVendorSettle()">
+            <div class="kpi-title">廠商待結帳</div>
+            <div class="kpi-value blue">${unsettledAmtTxt}</div>
+            <div class="kpi-sub">${unsettledCnt} 筆未結</div>
           </div>
         </div>
 
         <div>
           <div class="section-head">
-            <span class="section-label">各商品待出貨 / 叫貨統計</span>
-            ${brandRows.length > 0 ? `<button class="section-action" onclick="copyRestockSummary()">複製叫貨彙整</button>` : ""}
+            <span class="section-label">各商品待出貨 &amp; 口味叫貨明細</span>
+            ${breakdown.length > 0 ? `<button class="section-action" onclick="copyRestockSummary()">複製口味叫貨單</button>` : ""}
           </div>
-          ${breakdownHtml}
+          ${brandHtml}
         </div>
 
         <div>
-          <div class="section-head"><span class="section-label">快捷作業</span></div>
+          <div class="section-head"><span class="section-label">快速入口</span></div>
           <div class="ios-card">
-            <div class="ios-row clickable" onclick="switchTab('order')">
+            <div class="ios-row clickable" onclick="jumpToUnprintedQueue()">
               <div class="row-main">
-                <div class="row-title">批發快速建單（支援箱數快選與常客帶入）</div>
-                <div class="row-sub">自動連動試算表所有未隱藏商品工作表</div>
+                <div class="row-title">查看尚未列印託運單（${unprintedCnt} 筆）</div>
+                <div class="row-sub">點一下勾選已列印，直接同步試算表打勾</div>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
             </div>
-            <div class="ios-row clickable" onclick="switchTab('queue')">
+            <div class="ios-row clickable" onclick="jumpToVendorSettle()">
               <div class="row-main">
-                <div class="row-title">進入待出貨佇列（一指填貨運單號）</div>
-                <div class="row-sub">免背電話直接處理 · 儲存自動複製 LINE 通知</div>
+                <div class="row-title">廠商待結帳對帳（${unsettledCnt} 筆 · $${unsettledAmt.toLocaleString()}）</div>
+                <div class="row-sub">已出貨但尚未勾選「已與廠商結帳」的訂單</div>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
             </div>
@@ -1602,86 +1724,110 @@
 
     function jumpToQueueBrand(brand) {
       state.queueBrandFilter = brand;
+      state.queuePrintFilter = "all";
       switchTab("queue");
     }
 
-    function copyRestockSummary() {
-      const map = {};
-      state.unshipped.forEach(o => {
-        if (!map[o.brand]) map[o.brand] = { count: 0, qty: 0, unit: o.unit || "件" };
-        map[o.brand].count += 1;
-        map[o.brand].qty += (o.totalQty || 0);
-      });
-      const lines = ["【待出貨叫貨彙整】"];
-      Object.keys(map).sort((a, b) => map[b].count - map[a].count).forEach(b => {
-        lines.push(`• ${b}：${map[b].count} 單，共 ${map[b].qty} ${map[b].unit}`);
-      });
-      copyText(lines.join("\n"), "已複製全品項叫貨彙整");
+    function jumpToUnprintedQueue() {
+      state.queueBrandFilter = "全部";
+      state.queuePrintFilter = "unprinted";
+      switchTab("queue");
     }
 
-    /* ---------------- TAB 2: Quick Order List ---------------- */
+    function jumpToVendorSettle() {
+      state.custSubTab = "settle";
+      switchTab("customers");
+    }
+
+    function copyRestockSummary() {
+      const breakdown = computeLiveBrandBreakdown();
+      const lines = ["【待出貨各口味叫貨彙整】"];
+      breakdown.forEach(info => {
+        lines.push(`\n■ ${info.brand}（${info.count}單，共 ${info.qty} ${info.unit}）`);
+        Object.keys(info.itemTotals).forEach(nm => {
+          lines.push(`  - ${nm}：${info.itemTotals[nm]} ${info.unit}`);
+        });
+      });
+      copyText(lines.join("\n"), "已複製各口味叫貨明細");
+    }
+
+    /* ---------------- TAB 2: Quick Order List (With Starred Pinned Brands) ---------------- */
     function renderOrderList(el) {
       const pendMap = {};
       state.unshipped.forEach(o => { pendMap[o.brand] = (pendMap[o.brand] || 0) + 1; });
 
+      const pinnedList = getPinnedBrands();
       const allBrands = Object.keys(state.config);
       const kw = state.brandSearch.trim().toLowerCase();
       const filtered = kw
         ? allBrands.filter(b => b.toLowerCase().includes(kw) || (state.config[b].items || []).join(" ").toLowerCase().includes(kw))
         : allBrands;
 
+      // 置頂商品排在前面
+      const pinned = filtered.filter(b => pinnedList.includes(b));
+      const others = filtered.filter(b => !pinnedList.includes(b));
+
+      const renderBrandRow = (bName, isPinned) => {
+        const cfg = state.config[bName];
+        const pend = pendMap[bName] || 0;
+        const prices = (cfg.prices || []).filter(p => typeof p === "number" && p > 0);
+        let priceText = "";
+        if (prices.length > 0) {
+          const minP = Math.min(...prices), maxP = Math.max(...prices);
+          priceText = minP === maxP ? `$${minP}/${cfg.unit}` : `$${minP}–$${maxP}/${cfg.unit}`;
+        }
+        const subParts = [priceText, cfg.boxSize ? `${cfg.boxSize}${cfg.unit}免運` : ""].filter(Boolean).join(" · ");
+        return `
+          <div class="ios-row clickable" onclick="openOrderSheet('${esc(bName)}')">
+            <button type="button" class="star-btn ${isPinned ? "pinned" : ""}" onclick="togglePinBrand('${esc(bName)}', event)" title="置頂商品">${isPinned ? "★" : "☆"}</button>
+            <div class="row-main">
+              <div class="row-title">
+                <span>${esc(bName)}</span>
+                <span class="badge-neutral">${cfg.items.length === 1 ? "單品" : cfg.items.length + "口味"}</span>
+              </div>
+              <div class="row-sub ellipsis">${esc(subParts || cfg.rule || "點擊開始建單")}</div>
+            </div>
+            <div class="row-right">
+              ${pend > 0 ? `<span class="badge badge-orange">待出 ${pend}</span>` : ""}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
+            </div>
+          </div>
+        `;
+      };
+
       const prefillHtml = state.pendingBuyerPrefill
         ? `<div class="info-banner blue">
-            <span>已帶入團主：<strong>${esc(state.pendingBuyerPrefill.name)}</strong>（請點選商品開單）</span>
+            <span>已帶入團主：<strong>${esc(state.pendingBuyerPrefill.name)}</strong>（點商品立刻建單）</span>
             <button class="section-action" onclick="state.pendingBuyerPrefill=null; renderCurrentTab();">取消</button>
           </div>`
         : "";
 
-      const listHtml = filtered.length === 0
-        ? `<div class="empty-state">查無符合「${esc(state.brandSearch)}」的開團商品</div>`
-        : `<div class="ios-card">` + filtered.map(bName => {
-            const cfg = state.config[bName];
-            const pend = pendMap[bName] || 0;
-            const prices = (cfg.prices || []).filter(p => typeof p === "number" && p > 0);
-            let priceText = "";
-            if (prices.length > 0) {
-              const minP = Math.min(...prices), maxP = Math.max(...prices);
-              priceText = minP === maxP ? `$${minP}/${cfg.unit}` : `$${minP}–$${maxP}/${cfg.unit}`;
-            }
-            const subParts = [priceText, cfg.boxSize ? `${cfg.boxSize}${cfg.unit}免運門檻` : ""].filter(Boolean).join(" · ");
-            return `
-              <div class="ios-row clickable" onclick="openOrderSheet('${esc(bName)}')">
-                <div class="row-main">
-                  <div class="row-title">
-                    <span>${esc(bName)}</span>
-                    <span class="badge-neutral">${cfg.items.length === 1 ? "單一品項" : cfg.items.length + " 品項"}</span>
-                  </div>
-                  <div class="row-sub">${esc(subParts || cfg.rule || "點擊開始建單")}</div>
-                </div>
-                <div class="row-right">
-                  ${pend > 0 ? `<span class="badge badge-orange">待出 ${pend}</span>` : ""}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--sub);"><path d="m9 18 6-6-6-6"/></svg>
-                </div>
-              </div>
-            `;
-          }).join("") + `</div>`;
+      const pinnedSection = pinned.length > 0
+        ? `<div>
+            <div class="section-head"><span class="section-label">★ 置頂主力商品（點星星可自訂）</span></div>
+            <div class="ios-card">${pinned.map(b => renderBrandRow(b, true)).join("")}</div>
+          </div>`
+        : "";
+
+      const othersSection = others.length > 0
+        ? `<div>
+            <div class="section-head"><span class="section-label">其他開團商品（${others.length}）</span></div>
+            <div class="ios-card">${others.map(b => renderBrandRow(b, false)).join("")}</div>
+          </div>`
+        : (pinned.length === 0 ? `<div class="empty-state">查無符合「${esc(state.brandSearch)}」的開團商品</div>` : "");
 
       el.innerHTML = `
         ${prefillHtml}
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="ios-search" type="text" value="${esc(state.brandSearch)}" oninput="state.brandSearch=this.value; renderCurrentTab();" placeholder="搜尋開團商品或品項（例：薑母原汁、黑糖）">
+          <input class="ios-search" type="text" value="${esc(state.brandSearch)}" oninput="state.brandSearch=this.value; renderCurrentTab();" placeholder="搜尋開團商品或口味...">
         </div>
-        <div>
-          <div class="section-head">
-            <span class="section-label">目前開放商品（${filtered.length} / ${allBrands.length}）</span>
-          </div>
-          ${listHtml}
-        </div>
+        ${pinnedSection}
+        ${othersSection}
       `;
     }
 
-    /* ---------------- TAB 3: Unshipped Fulfillment Queue ---------------- */
+    /* ---------------- TAB 3: Unshipped Queue (Cross-Brand Overlap + Waybill Print) ---------------- */
     function renderQueue(el) {
       const unshipped = state.unshipped;
       const counts = {};
@@ -1689,11 +1835,25 @@
       const pillBrands = ["全部", ...Object.keys(counts).sort((a, b) => counts[b] - counts[a])];
       if (!pillBrands.includes(state.queueBrandFilter)) state.queueBrandFilter = "全部";
 
+      const crossMap = buildCrossBrandMap();
       const kw = state.queueSearch.trim().toLowerCase();
-      const filtered = unshipped.filter(o => {
+      const kwPhone = normPhone(kw);
+
+      // 先依品牌與關鍵字篩選，統計已印/未印數量
+      const baseList = unshipped.filter(o => {
         if (state.queueBrandFilter !== "全部" && o.brand !== state.queueBrandFilter) return false;
         if (!kw) return true;
-        return [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw);
+        const hay = [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase();
+        return hay.includes(kw) || (kwPhone.length >= 4 && normPhone(o.phone).includes(kwPhone));
+      });
+
+      const unprintedInScope = baseList.filter(o => o.printed === false).length;
+      const printedInScope = baseList.filter(o => o.printed === true).length;
+
+      const filtered = baseList.filter(o => {
+        if (state.queuePrintFilter === "unprinted") return o.printed === false;
+        if (state.queuePrintFilter === "printed") return o.printed === true;
+        return true;
       });
 
       const pillsHtml = pillBrands.map(b => {
@@ -1704,13 +1864,28 @@
 
       const cardsHtml = filtered.length === 0
         ? `<div class="empty-state">這個篩選條件下沒有待出貨訂單</div>`
-        : filtered.map((o, idx) => {
+        : filtered.map(o => {
+            const realIdx = state.unshipped.indexOf(o);
             const isUrgent = /優先|急|拒收|不收貨/.test(o.note || "");
             const chips = (o.items || []).map(it => `<span class="item-chip">${esc(it.name)} × ${it.qty}</span>`).join("");
             const noteHtml = o.note
               ? `<div class="info-banner ${isUrgent ? "red" : "orange"}"><span>${isUrgent ? "⚠️ " : "📝 "}${esc(o.note).replace(/\n/g, "<br>")}</span></div>`
               : "";
-            const realIdx = state.unshipped.indexOf(o);
+
+            // 同客跨品項未出貨提醒
+            const ph = normPhone(o.phone);
+            const siblings = (ph && crossMap[ph]) ? crossMap[ph].filter(x => x.brand !== o.brand) : [];
+            let crossBanner = "";
+            if (siblings.length > 0) {
+              const summaryTxt = siblings.map(s => `${s.brand}(${s.totalQty}${s.unit || "件"})`).join("、");
+              crossBanner = `<div class="info-banner indigo" onclick="filterQueueByPhone('${esc(o.phone)}')"><span>🔗 同客另有未出：${esc(summaryTxt)}</span><span style="flex-shrink:0;">一起看 ›</span></div>`;
+            }
+
+            // 託運單列印鈕（僅在有託運單列印欄的工作表顯示）
+            const printBtnHtml = (o.printed !== null && o.printed !== undefined)
+              ? `<button class="btn-soft-sm ${o.printed ? "printed" : ""}" onclick="handleTogglePrinted(${realIdx})">${o.printed ? "✅ 已印託運單" : "🖨️ 未印託運單"}</button>`
+              : "";
+
             return `
               <div class="order-card">
                 <div class="order-card-head">
@@ -1732,9 +1907,11 @@
                 </div>
                 <div class="order-chips">${chips}</div>
                 <div style="font-size:12px; color:var(--sub); line-height:1.4;">📍 ${esc(o.address || "未填寫收件地址")}</div>
+                ${crossBanner}
                 ${noteHtml}
                 <div class="order-actions">
-                  <button class="btn-primary-sm" onclick="openShipSheetFromUnshipped(${realIdx})">填寫物流出貨</button>
+                  <button class="btn-primary-sm" onclick="openShipSheetFromUnshipped(${realIdx})">填物流出貨</button>
+                  ${printBtnHtml}
                   <button class="btn-soft-sm" onclick="copyOrderAddress(${realIdx})">複製地址</button>
                 </div>
               </div>
@@ -1743,12 +1920,72 @@
 
       el.innerHTML = `
         <div class="pill-strip no-scrollbar">${pillsHtml}</div>
-        <div class="search-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="ios-search" type="text" value="${esc(state.queueSearch)}" oninput="state.queueSearch=this.value; renderCurrentTab();" placeholder="篩選姓名、電話、分倉或備註...">
+
+        <div class="ios-segmented cols-3">
+          <button class="ios-seg-btn ${state.queuePrintFilter === "all" ? "active" : ""}" onclick="state.queuePrintFilter='all'; renderCurrentTab();">全部 (${baseList.length})</button>
+          <button class="ios-seg-btn ${state.queuePrintFilter === "unprinted" ? "active" : ""}" onclick="state.queuePrintFilter='unprinted'; renderCurrentTab();">未印託運 (${unprintedInScope})</button>
+          <button class="ios-seg-btn ${state.queuePrintFilter === "printed" ? "active" : ""}" onclick="state.queuePrintFilter='printed'; renderCurrentTab();">已印託運 (${printedInScope})</button>
         </div>
+
+        <div style="display:flex; gap:8px; align-items:center;">
+          <div class="search-wrap" style="flex:1;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="ios-search" type="text" value="${esc(state.queueSearch)}" oninput="state.queueSearch=this.value; renderCurrentTab();" placeholder="篩選姓名、電話、分倉或備註...">
+          </div>
+          ${filtered.length > 0 ? `<button class="btn-soft-sm" style="height:42px;" onclick="copyFilteredWaybills()">複製打單</button>` : ""}
+        </div>
+
         <div style="display:flex; flex-direction:column; gap:12px;">${cardsHtml}</div>
       `;
+    }
+
+    function filterQueueByPhone(phone) {
+      haptic();
+      state.queueBrandFilter = "全部";
+      state.queuePrintFilter = "all";
+      state.queueSearch = phone;
+      renderCurrentTab();
+      showToast("已篩出這位客人的所有未出貨訂單");
+    }
+
+    function handleTogglePrinted(unshippedIdx) {
+      const o = state.unshipped[unshippedIdx];
+      if (!o) return;
+      haptic();
+      const nextVal = !o.printed;
+      o.printed = nextVal; // 立即更新畫面回饋
+      renderCurrentTab();
+
+      apiTogglePrinted(o.brand, o.rowNum, nextVal)
+        .then(res => {
+          if (!res || res.result !== "success") {
+            o.printed = !nextVal;
+            renderCurrentTab();
+            return showToast((res && res.message) || "更新託運單狀態失敗", true);
+          }
+          showToast(nextVal ? `✅ ${o.customer} 已標記「已印託運單」` : `已改回「未印託運單」`);
+        })
+        .catch(err => {
+          o.printed = !nextVal;
+          renderCurrentTab();
+          showToast("同步失敗：" + ((err && err.message) || String(err)), true);
+        });
+    }
+
+    function copyFilteredWaybills() {
+      const kw = state.queueSearch.trim().toLowerCase();
+      const list = state.unshipped.filter(o => {
+        if (state.queueBrandFilter !== "全部" && o.brand !== state.queueBrandFilter) return false;
+        if (state.queuePrintFilter === "unprinted" && o.printed !== false) return false;
+        if (state.queuePrintFilter === "printed" && o.printed !== true) return false;
+        if (!kw) return true;
+        return [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw);
+      });
+      const lines = list.map((o, i) => {
+        const itemsStr = (o.items || []).map(it => `${it.name}*${it.qty}`).join(" ");
+        return `${i + 1}. [${o.brand}${o.orderId ? "/" + o.orderId : ""}] ${o.customer} ${o.phone}\n   ${o.address}\n   ${itemsStr}（共${o.totalQty}${o.unit || "件"}）${o.note ? "｜" + o.note.replace(/\n/g, " ") : ""}`;
+      });
+      copyText(lines.join("\n"), `已複製 ${list.length} 筆打單明細`);
     }
 
     function copyOrderAddress(unshippedIdx) {
@@ -1758,19 +1995,80 @@
       copyText(txt, "已複製收件人與地址");
     }
 
-    /* ---------------- TAB 4: Customers & Cross-Sheet History ---------------- */
+    /* ---------------- TAB 4: History + Frequent Buyers + Vendor Settlement ---------------- */
     function renderCustomers(el) {
       const buyers = getMergedFrequentBuyers();
+      const unsettledCnt = state.unsettled.length;
       let bodyHtml = "";
 
-      if (state.custSubTab === "orders") {
+      if (state.custSubTab === "settle") {
+        // 廠商待結帳對帳看板
+        const totalAmt = state.unsettled.reduce((s, o) => s + (o.amount || 0), 0);
+        const byBrand = {};
+        state.unsettled.forEach(o => {
+          if (!byBrand[o.brand]) byBrand[o.brand] = { brand: o.brand, orders: [], totalAmount: 0, totalQty: 0, unit: o.unit || "包" };
+          byBrand[o.brand].orders.push(o);
+          byBrand[o.brand].totalAmount += (o.amount || 0);
+          byBrand[o.brand].totalQty += (o.totalQty || 0);
+        });
+        const brandGroups = Object.values(byBrand).sort((a, b) => b.totalAmount - a.totalAmount);
+
+        const groupsHtml = brandGroups.length === 0
+          ? `<div class="empty-state">所有已出貨訂單都已跟廠商結清 🎉</div>`
+          : brandGroups.map(g => {
+              const isOpen = !!state.expandedSettleBrands[g.brand];
+              const detailRows = isOpen
+                ? `<div style="border-top:0.5px solid var(--sep); padding:10px 14px; display:flex; flex-direction:column; gap:10px;">
+                    <button class="sheet-cta-secondary" style="padding:10px;" onclick="settleEntireBrand('${esc(g.brand)}')">一鍵全部勾選結帳（${g.orders.length} 筆 · $${g.totalAmount.toLocaleString()}）</button>
+                    ${g.orders.map(o => `
+                      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:0.5px solid var(--sep);">
+                        <div class="row-main">
+                          <div style="font-size:14px; font-weight:700;">${esc(o.customer)}${o.orderId ? ` <span class="badge-neutral">${esc(o.orderId)}</span>` : ""}</div>
+                          <div style="font-size:12px; color:var(--sub); margin-top:2px;">出貨 ${esc(o.shippedDate || "已出")} · ${o.totalQty}${esc(o.unit || "包")} · 第${o.rowNum}列</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                          <span style="font-size:14px; font-weight:800; color:var(--blue);">$${o.amount.toLocaleString()}</span>
+                          <button class="preset-btn" onclick="settleSingleOrder('${esc(o.brand)}', ${o.rowNum})">結帳</button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>`
+                : "";
+              return `
+                <div class="ios-card">
+                  <div class="ios-row clickable" onclick="toggleSettleBrand('${esc(g.brand)}')">
+                    <div class="row-main">
+                      <div class="row-title">
+                        <span>${esc(g.brand)}</span>
+                        <span class="badge badge-orange">${g.orders.length} 筆</span>
+                      </div>
+                      <div class="row-sub">共 ${g.totalQty.toLocaleString()} ${esc(g.unit)} · 點擊展開明細與勾選結帳</div>
+                    </div>
+                    <div class="row-right">
+                      <span style="font-size:15px; font-weight:800; color:var(--blue);">$${g.totalAmount.toLocaleString()}</span>
+                      <span style="font-size:12px; color:var(--sub);">${isOpen ? "▲" : "▼"}</span>
+                    </div>
+                  </div>
+                  ${detailRows}
+                </div>
+              `;
+            }).join("");
+
+        bodyHtml = `
+          <div class="info-banner blue">
+            <span>已出貨尚未結帳合計：<strong>${unsettledCnt} 筆</strong></span>
+            <strong style="font-size:15px;">$${totalAmt.toLocaleString()}</strong>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">${groupsHtml}</div>
+        `;
+      } else if (state.custSubTab === "orders") {
         if (state.searchingHistory) {
           bodyHtml = renderLoadingSkeleton();
         } else {
           const list = state.searchResults !== null ? state.searchResults : state.unshipped.slice(0, 20);
           const heading = state.searchResults !== null
             ? `跨表查詢結果（共 ${list.length} 筆）`
-            : `最近待出貨清單（輸入關鍵字可查全年度已出貨紀錄）`;
+            : `最近待出貨清單（輸入關鍵字按查詢可找全年紀錄）`;
 
           const cards = list.length === 0
             ? `<div class="empty-state">查無相關歷史訂單</div>`
@@ -1816,7 +2114,7 @@
           : buyers;
 
         bodyHtml = filtered.length === 0
-          ? `<div class="empty-state">尚未找到常客資料</div>`
+          ? `<div class="empty-state">找不到符合條件的常客</div>`
           : `<div class="ios-card">` + filtered.map((b, idx) => `
               <div class="ios-row clickable" onclick="startOrderFromBuyerIndex(${idx})">
                 <div class="row-main">
@@ -1824,33 +2122,94 @@
                     <span>${esc(b.label || b.name)}</span>
                     ${b.orderCount > 1 ? `<span class="badge badge-blue">${b.orderCount} 單</span>` : ""}
                   </div>
-                  <div class="row-sub">${esc(b.phone || "")}${b.address ? ` · ${esc(b.address)}` : ""}</div>
+                  <div class="row-sub ellipsis">${esc(b.phone || "")}${b.address ? ` · ${esc(b.address)}` : ""}</div>
                 </div>
                 <span style="font-size:13px; font-weight:700; color:var(--blue); flex-shrink:0;">開單</span>
               </div>
             `).join("") + `</div>`;
       }
 
+      const showSearchRow = state.custSubTab !== "settle";
       const searchPlaceholder = state.custSubTab === "orders"
-        ? "輸入姓名、電話、分倉或單號按 Enter 跨表查..."
-        : "篩選常客姓名、電話或分倉...";
+        ? "輸入姓名、電話、分倉或單號按查詢..."
+        : "輸入 1 字找常客或分倉...";
 
       el.innerHTML = `
-        <div class="ios-segmented cols-2">
-          <button class="ios-seg-btn ${state.custSubTab === "orders" ? "active" : ""}" onclick="state.custSubTab='orders'; renderCurrentTab();">跨表歷史查單</button>
-          <button class="ios-seg-btn ${state.custSubTab === "buyers" ? "active" : ""}" onclick="state.custSubTab='buyers'; renderCurrentTab();">常客通訊錄 (${buyers.length})</button>
+        <div class="ios-segmented cols-3">
+          <button class="ios-seg-btn ${state.custSubTab === "orders" ? "active" : ""}" onclick="state.custSubTab='orders'; renderCurrentTab();">跨表查單</button>
+          <button class="ios-seg-btn ${state.custSubTab === "buyers" ? "active" : ""}" onclick="state.custSubTab='buyers'; renderCurrentTab();">常客 (${buyers.length})</button>
+          <button class="ios-seg-btn ${state.custSubTab === "settle" ? "active" : ""}" onclick="state.custSubTab='settle'; renderCurrentTab();">廠商對帳 (${unsettledCnt})</button>
         </div>
 
+        ${showSearchRow ? `
         <div style="display:flex; gap:8px;">
           <div class="search-wrap" style="flex:1;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="cust-search-input" class="ios-search" type="text" value="${esc(state.custSearch)}" oninput="onCustSearchInput(this.value)" onkeydown="if(event.key==='Enter') runHistorySearch();" placeholder="${searchPlaceholder}">
+            <input id="cust-search-input" class="ios-search" type="text" enterkeyhint="search" value="${esc(state.custSearch)}" oninput="onCustSearchInput(this.value)" onkeydown="if(event.key==='Enter') runHistorySearch();" placeholder="${searchPlaceholder}">
           </div>
-          ${state.custSubTab === "orders" ? `<button class="primary-pill-btn" style="height:40px; border-radius:12px;" onclick="runHistorySearch()">查詢</button>` : ""}
-        </div>
+          ${state.custSubTab === "orders" ? `<button class="primary-pill-btn" style="height:42px; border-radius:12px;" onclick="runHistorySearch()">查詢</button>` : ""}
+        </div>` : ""}
 
         ${bodyHtml}
       `;
+    }
+
+    function toggleSettleBrand(brand) {
+      haptic();
+      state.expandedSettleBrands[brand] = !state.expandedSettleBrands[brand];
+      renderCurrentTab();
+    }
+
+    function settleSingleOrder(brand, rowNum) {
+      haptic("heavy");
+      const target = state.unsettled.find(o => o.brand === brand && o.rowNum === rowNum);
+      if (!target) return;
+      // 樂觀移除
+      state.unsettled = state.unsettled.filter(o => !(o.brand === brand && o.rowNum === rowNum));
+      renderCurrentTab();
+
+      apiMarkSettled([{ brand, rowNum, settled: true }])
+        .then(res => {
+          if (!res || res.result !== "success") {
+            state.unsettled.unshift(target);
+            renderCurrentTab();
+            return showToast((res && res.message) || "結帳勾選失敗", true);
+          }
+          showToast(`✅ ${target.customer}（$${target.amount.toLocaleString()}）已勾選廠商結帳`);
+        })
+        .catch(err => {
+          state.unsettled.unshift(target);
+          renderCurrentTab();
+          showToast("同步失敗：" + ((err && err.message) || String(err)), true);
+        });
+    }
+
+    function settleEntireBrand(brand) {
+      const targets = state.unsettled.filter(o => o.brand === brand);
+      if (targets.length === 0) return;
+      const totalAmt = targets.reduce((s, o) => s + (o.amount || 0), 0);
+      if (!confirm(`確定要將「${brand}」全部 ${targets.length} 筆（共 $${totalAmt.toLocaleString()}）都勾選為「已與廠商結帳」嗎？`)) {
+        return;
+      }
+      haptic("heavy");
+      const payload = targets.map(o => ({ brand: o.brand, rowNum: o.rowNum, settled: true }));
+      state.unsettled = state.unsettled.filter(o => o.brand !== brand);
+      renderCurrentTab();
+
+      apiMarkSettled(payload)
+        .then(res => {
+          if (!res || res.result !== "success") {
+            state.unsettled = targets.concat(state.unsettled);
+            renderCurrentTab();
+            return showToast((res && res.message) || "批次結帳失敗", true);
+          }
+          showToast(`✅ 「${brand}」${res.updatedCount} 筆已全部結清`);
+        })
+        .catch(err => {
+          state.unsettled = targets.concat(state.unsettled);
+          renderCurrentTab();
+          showToast("同步失敗：" + ((err && err.message) || String(err)), true);
+        });
     }
 
     function onCustSearchInput(val) {
@@ -1871,6 +2230,7 @@
         return showToast("請輸入姓名、手機或單號關鍵字");
       }
       haptic();
+      dismissKeyboard();
       state.searchingHistory = true;
       renderCurrentTab();
       apiQueryOrders(kw)
@@ -1897,7 +2257,7 @@
       if (!b) return;
       state.pendingBuyerPrefill = { ...b };
       switchTab("order");
-      showToast(`已選擇「${b.label || b.name}」，請點商品開單`);
+      showToast(`已帶入「${b.label || b.name}」，請點商品開單`);
     }
 
     function reorderFromHistory(idx) {
@@ -1915,12 +2275,12 @@
         openOrderSheet(o.brand);
       } else {
         switchTab("order");
-        showToast("已帶入客戶資訊，請選擇目前開團商品");
+        showToast("已帶入客戶資訊，請點商品開單");
       }
     }
 
     /*************************************************************************
-     * 5. SHEET 1: Wholesale Order Entry Sheet
+     * 5. SHEET 1: Mobile-First Wholesale Order Sheet (Auto Fee + Search Buyer + Note Chips)
      *************************************************************************/
     function openOrderSheet(brandName) {
       const cfg = state.config[brandName];
@@ -1928,9 +2288,11 @@
       haptic();
       state.orderBrand = brandName;
       state.orderQtys = cfg.items.map(() => 0);
+      state.orderFeeMode = "auto";
+      state.orderManualFee = 0;
 
       document.getElementById("os-title").textContent = brandName;
-      document.getElementById("os-subtitle").textContent = `${cfg.items.length === 1 ? "單一品項連動" : cfg.items.length + " 個品項"} · 寫入未出貨範本列`;
+      document.getElementById("os-subtitle").textContent = `${cfg.items.length === 1 ? "單一品項連動" : cfg.items.length + " 種口味"} · 寫入未出貨空白列`;
 
       const ruleEl = document.getElementById("os-rule-banner");
       if (cfg.rule) {
@@ -1940,19 +2302,17 @@
         ruleEl.classList.add("hidden");
       }
 
-      // Render frequent buyer chips
-      const buyers = getMergedFrequentBuyers().slice(0, 14);
-      const buyersSec = document.getElementById("os-buyers-section");
-      if (buyers.length > 0) {
-        buyersSec.classList.remove("hidden");
-        document.getElementById("os-buyer-chips").innerHTML = buyers.map((b, i) =>
-          `<button type="button" class="filter-pill" onclick="applyFrequentBuyer(${i})">${esc(b.label || b.name)}</button>`
-        ).join("");
-      } else {
-        buyersSec.classList.add("hidden");
-      }
+      // 清空常客搜尋框並顯示前 8 位最常訂團主快捷膠囊
+      document.getElementById("os-buyer-search").value = "";
+      document.getElementById("os-buyer-dropdown").classList.add("hidden");
+      const topBuyers = getMergedFrequentBuyers().slice(0, 8);
+      document.getElementById("os-buyer-chips").innerHTML = topBuyers.map((b, i) =>
+        `<button type="button" class="filter-pill" onclick="applyBuyerObjectByTopIdx(${i})">${esc(b.label || b.name)}</button>`
+      ).join("");
 
-      // Apply pending buyer prefill or last contact if form is blank
+      // 渲染高頻備註按鈕
+      renderQuickNoteChips();
+
       if (state.pendingBuyerPrefill) {
         fillContactInputs(state.pendingBuyerPrefill);
         state.pendingBuyerPrefill = null;
@@ -1968,28 +2328,94 @@
       document.getElementById("os-body").scrollTop = 0;
     }
 
-    function fillContactInputs(b) {
-      document.getElementById("os-name").value = b.name || "";
-      document.getElementById("os-phone").value = b.phone || "";
-      document.getElementById("os-oid").value = b.oid || "";
-      document.getElementById("os-address").value = b.address || "";
-      document.getElementById("os-note").value = b.note || "";
+    function renderQuickNoteChips() {
+      const currentNote = document.getElementById("os-note").value || "";
+      document.getElementById("os-note-chips").innerHTML = QUICK_NOTE_CHIPS.map((txt, idx) => {
+        const active = currentNote.includes(txt);
+        return `<button type="button" class="preset-btn note-chip ${active ? "active" : ""}" onclick="toggleQuickNote(${idx})">${active ? "✓ " : "+ "}${esc(txt)}</button>`;
+      }).join("");
     }
 
-    function applyFrequentBuyer(idx) {
-      const buyers = getMergedFrequentBuyers().slice(0, 14);
-      const b = buyers[idx];
+    function toggleQuickNote(idx) {
+      haptic();
+      const txt = QUICK_NOTE_CHIPS[idx];
+      const ta = document.getElementById("os-note");
+      let cur = ta.value.trim();
+      if (cur.includes(txt)) {
+        cur = cur.replace(txt, "").replace(/[、，,\n]{2,}/g, "、").replace(/^[、，,\s]+|[、，,\s]+$/g, "");
+      } else {
+        cur = cur ? `${cur}、${txt}` : txt;
+      }
+      ta.value = cur;
+      renderQuickNoteChips();
+    }
+
+    let _buyerSearchCache = [];
+    function renderBuyerSearchMatches(rawKw) {
+      const kw = String(rawKw || "").trim().toLowerCase();
+      const kwPhone = normPhone(kw);
+      const dd = document.getElementById("os-buyer-dropdown");
+      if (!kw) {
+        dd.classList.add("hidden");
+        return;
+      }
+      const all = getMergedFrequentBuyers();
+      _buyerSearchCache = all.filter(b => {
+        const hay = [b.label, b.name, b.phone, b.oid, b.address].join(" ").toLowerCase();
+        return hay.includes(kw) || (kwPhone.length >= 3 && normPhone(b.phone).includes(kwPhone));
+      }).slice(0, 6);
+
+      if (_buyerSearchCache.length === 0) {
+        dd.innerHTML = `<div style="padding:12px 14px; font-size:13px; color:var(--sub);">查無符合常客，可直接於下方填寫新客人</div>`;
+      } else {
+        dd.innerHTML = _buyerSearchCache.map((b, i) => `
+          <div class="ios-row clickable" onclick="pickSearchedBuyer(${i})">
+            <div class="row-main">
+              <div class="row-title"><span>${esc(b.label || b.name)}</span>${b.orderCount > 1 ? `<span class="badge badge-blue">${b.orderCount}單</span>` : ""}</div>
+              <div class="row-sub ellipsis">${esc(b.phone || "")}${b.address ? ` · ${esc(b.address)}` : ""}</div>
+            </div>
+            <span style="font-size:13px; font-weight:700; color:var(--blue);">帶入</span>
+          </div>
+        `).join("");
+      }
+      dd.classList.remove("hidden");
+    }
+
+    function pickSearchedBuyer(idx) {
+      const b = _buyerSearchCache[idx];
+      if (!b) return;
+      haptic();
+      fillContactInputs(b);
+      document.getElementById("os-buyer-search").value = "";
+      document.getElementById("os-buyer-dropdown").classList.add("hidden");
+      dismissKeyboard();
+      showToast(`已帶入「${b.label || b.name}」`);
+    }
+
+    function applyBuyerObjectByTopIdx(idx) {
+      const b = getMergedFrequentBuyers().slice(0, 8)[idx];
       if (!b) return;
       haptic();
       fillContactInputs(b);
       showToast(`已帶入「${b.label || b.name}」`);
     }
 
+    function fillContactInputs(b) {
+      document.getElementById("os-name").value = b.name || "";
+      document.getElementById("os-phone").value = b.phone || "";
+      document.getElementById("os-oid").value = b.oid || "";
+      document.getElementById("os-address").value = b.address || "";
+      document.getElementById("os-note").value = b.note || "";
+      renderQuickNoteChips();
+    }
+
     function clearOrderContact() {
       haptic();
-      ["os-name", "os-phone", "os-oid", "os-address", "os-note"].forEach(id => {
+      ["os-buyer-search", "os-name", "os-phone", "os-oid", "os-address", "os-note"].forEach(id => {
         document.getElementById(id).value = "";
       });
+      document.getElementById("os-buyer-dropdown").classList.add("hidden");
+      renderQuickNoteChips();
     }
 
     function renderOrderSheetItems() {
@@ -2021,11 +2447,11 @@
             <div class="qty-item-top">
               <div class="row-main">
                 <div style="font-size:15px; font-weight:600;">${esc(itemName)}</div>
-                ${price > 0 ? `<div style="font-size:12px; font-weight:700; color:var(--blue); margin-top:2px;">參考單價 $${price} / ${esc(unit)}</div>` : ""}
+                ${price > 0 ? `<div style="font-size:12px; font-weight:700; color:var(--blue); margin-top:2px;">單價 $${price} / ${esc(unit)}</div>` : ""}
               </div>
               <div class="stepper">
                 <button type="button" class="step-btn" onclick="bumpOrderQty(${idx}, -1)" aria-label="減少">−</button>
-                <input type="number" min="0" inputmode="numeric" class="qty-input" value="${val}" oninput="setOrderQty(${idx}, this.value)" onclick="this.select()">
+                <input type="number" min="0" inputmode="numeric" enterkeyhint="next" class="qty-input" value="${val}" oninput="setOrderQty(${idx}, this.value)" onclick="this.select()">
                 <button type="button" class="step-btn" onclick="bumpOrderQty(${idx}, 1)" aria-label="增加">+</button>
               </div>
             </div>
@@ -2034,7 +2460,7 @@
         `;
       }).join("");
 
-      updateThresholdBanner();
+      recalcFeeAndStickyFooter();
     }
 
     function bumpOrderQty(idx, delta) {
@@ -2046,68 +2472,110 @@
 
     function setOrderQty(idx, raw) {
       state.orderQtys[idx] = Math.max(0, parseInt(raw, 10) || 0);
-      updateThresholdBanner();
+      recalcFeeAndStickyFooter();
     }
 
-    function updateThresholdBanner() {
-      const cfg = state.config[state.orderBrand];
-      const banner = document.getElementById("os-threshold-banner");
-      if (!cfg) return;
-
-      const totalQty = state.orderQtys.reduce((a, b) => a + b, 0);
-      if (totalQty <= 0) {
-        banner.classList.add("hidden");
-        return;
+    function toggleOrderFreeOverride() {
+      haptic();
+      if (state.orderFeeMode === "free") {
+        state.orderFeeMode = "auto";
+        showToast("已切回依規則自動算運費");
+      } else {
+        state.orderFeeMode = "free";
+        showToast("已設為本筆免運 $0");
       }
+      recalcFeeAndStickyFooter();
+    }
 
-      const subTotal = state.orderQtys.reduce((s, q, i) => s + q * ((cfg.prices && cfg.prices[i]) || 0), 0);
+    function onManualFeeInput(raw) {
+      state.orderFeeMode = "manual";
+      state.orderManualFee = Math.max(0, parseInt(raw, 10) || 0);
+      recalcFeeAndStickyFooter(true);
+    }
+
+    function calcEffectiveShippingFee(cfg, totalQty) {
+      if (totalQty <= 0) return { fee: 0, isRuleFree: false, ruleLabel: "請先選擇數量" };
       const box = cfg.boxSize || 40;
-      const fee = cfg.shippingFee || 220;
+      const stdFee = cfg.shippingFee || 220;
       const unit = cfg.unit || "包";
 
-      let isFree = false;
-      let msg = "";
+      let isRuleFree = false;
+      let ruleLabel = "";
       if (cfg.freeType === "multiple") {
         const rem = totalQty % box;
-        isFree = (totalQty >= box && rem === 0);
-        msg = isFree
-          ? `✅ 已達免運倍數（${totalQty / box} 箱）`
-          : `未滿箱倍數（再加 ${box - rem} ${unit}免運，運費 +$${fee}）`;
+        isRuleFree = (totalQty >= box && rem === 0);
+        ruleLabel = isRuleFree
+          ? `✅ 達免運倍數（${totalQty / box}箱）`
+          : `未滿箱倍數（再加 ${box - rem}${unit} 免運）`;
       } else {
-        isFree = totalQty >= box;
-        msg = isFree
-          ? `✅ 已達免運門檻（滿 ${box} ${unit}）`
-          : `差 ${box - totalQty} ${unit}免運（預估運費 +$${fee}）`;
+        isRuleFree = totalQty >= box;
+        ruleLabel = isRuleFree
+          ? `✅ 已達免運門檻（滿 ${box}${unit}）`
+          : `差 ${box - totalQty}${unit} 達免運`;
       }
 
-      const estTotal = subTotal > 0 ? (subTotal + (isFree ? 0 : fee)) : 0;
-      banner.className = `info-banner ${isFree ? "green" : "orange"}`;
-      banner.innerHTML = `
-        <span>${esc(msg)}</span>
-        <span style="flex-shrink:0;">共 ${totalQty}${esc(unit)}${estTotal > 0 ? ` · $${estTotal.toLocaleString()}` : ""}</span>
-      `;
+      if (state.orderFeeMode === "free") return { fee: 0, isRuleFree, ruleLabel: "已手動設為免運 ($0)" };
+      if (state.orderFeeMode === "manual") return { fee: state.orderManualFee, isRuleFree, ruleLabel: `手動設定運費 $${state.orderManualFee}` };
+      return { fee: isRuleFree ? 0 : stdFee, isRuleFree, ruleLabel };
+    }
+
+    function recalcFeeAndStickyFooter(skipFeeInputSync) {
+      const cfg = state.config[state.orderBrand];
+      if (!cfg) return;
+      const totalQty = state.orderQtys.reduce((a, b) => a + b, 0);
+      const subTotal = state.orderQtys.reduce((s, q, i) => s + q * ((cfg.prices && cfg.prices[i]) || 0), 0);
+      const feeInfo = calcEffectiveShippingFee(cfg, totalQty);
+      const unit = cfg.unit || "包";
+
+      const feeInput = document.getElementById("os-fee-input");
+      const feeHint = document.getElementById("os-fee-hint");
+      const freeBtn = document.getElementById("os-free-toggle");
+      if (!skipFeeInputSync && feeInput) feeInput.value = feeInfo.fee;
+      if (feeHint) {
+        feeHint.textContent = feeInfo.ruleLabel;
+        feeHint.style.color = feeInfo.fee === 0 && totalQty > 0 ? "var(--green)" : (totalQty > 0 ? "var(--orange)" : "var(--sub)");
+      }
+      if (freeBtn) {
+        freeBtn.textContent = state.orderFeeMode === "free" ? "恢復自動試算" : "點此免運 $0";
+      }
+
+      const statusEl = document.getElementById("os-sticky-status");
+      const totalEl = document.getElementById("os-sticky-total");
+      if (totalQty <= 0) {
+        statusEl.textContent = "請先點箱數或填數量";
+        statusEl.style.color = "var(--sub)";
+        totalEl.textContent = "$0";
+      } else {
+        const grand = subTotal > 0 ? (subTotal + feeInfo.fee) : 0;
+        statusEl.textContent = `共 ${totalQty}${unit} · 運費 $${feeInfo.fee}`;
+        statusEl.style.color = feeInfo.fee === 0 ? "var(--green)" : "var(--orange)";
+        totalEl.textContent = grand > 0 ? `合計 $${grand.toLocaleString()}` : `${totalQty}${unit}`;
+      }
     }
 
     function submitNewOrder(keepOpen) {
       if (state.submittingOrder) return;
+      const cfg = state.config[state.orderBrand];
       const name = document.getElementById("os-name").value.trim();
       const phone = document.getElementById("os-phone").value.trim();
       const oid = document.getElementById("os-oid").value.trim();
       const address = document.getElementById("os-address").value.trim();
       const note = document.getElementById("os-note").value.trim();
       const totalQty = state.orderQtys.reduce((a, b) => a + b, 0);
+      const shippingFee = Math.max(0, parseInt(document.getElementById("os-fee-input").value, 10) || 0);
 
-      if (totalQty <= 0) return showToast("請至少輸入一項商品數量", true);
+      if (totalQty <= 0) return showToast("請先輸入至少一項商品數量", true);
       if (!name) return showToast("請填寫收件人姓名", true);
-      if (phone.replace(/[\s\-()（）]/g, "").length < 8) return showToast("聯絡電話格式不正確", true);
+      if (normPhone(phone).length < 8) return showToast("聯絡電話格式不正確", true);
 
       haptic("heavy");
+      dismissKeyboard();
       state.submittingOrder = true;
       const btn1 = document.getElementById("os-btn-primary");
       const btn2 = document.getElementById("os-btn-continue");
       btn1.disabled = true;
       btn2.disabled = true;
-      btn1.textContent = "正在寫入試算表...";
+      btn1.textContent = "寫入試算表中...";
 
       const payload = {
         brand: state.orderBrand,
@@ -2116,6 +2584,7 @@
         address,
         orderId: oid,
         note,
+        shippingFee,
         items: [...state.orderQtys]
       };
 
@@ -2123,7 +2592,7 @@
         state.submittingOrder = false;
         btn1.disabled = false;
         btn2.disabled = false;
-        btn1.textContent = "確認建單並寫入試算表";
+        btn1.textContent = "確認建單";
       };
 
       apiSubmitOrder(payload)
@@ -2140,15 +2609,19 @@
           }
 
           const rowHint = res.rowNum ? `（第 ${res.rowNum} 列）` : "";
+          const feeHint = shippingFee > 0 ? `・含運 $${shippingFee}` : "";
           if (keepOpen) {
-            state.orderQtys = state.config[state.orderBrand].items.map(() => 0);
+            state.orderQtys = cfg.items.map(() => 0);
+            state.orderFeeMode = "auto";
             document.getElementById("os-oid").value = "";
             document.getElementById("os-note").value = "";
+            renderQuickNoteChips();
             renderOrderSheetItems();
-            showToast(`✅ ${state.orderBrand} 已建單${rowHint}，可繼續下一筆`);
+            document.getElementById("os-body").scrollTop = 0;
+            showToast(`✅ ${state.orderBrand} 已建單${rowHint}${feeHint}，請繼續下一筆`);
           } else {
             closeAllSheets();
-            showToast(`✅ ${state.orderBrand} 已建單${rowHint}`);
+            showToast(`✅ ${state.orderBrand} 已建單${rowHint}${feeHint}`);
             renderCurrentTab();
           }
         })
@@ -2264,10 +2737,11 @@
       };
 
       haptic("heavy");
+      dismissKeyboard();
       state.savingShip = true;
       const btn = document.getElementById("ss-btn-copy");
       btn.disabled = true;
-      btn.textContent = "正在寫回試算表...";
+      btn.textContent = "寫回試算表中...";
 
       const notice = buildLineNotice();
 
@@ -2290,6 +2764,11 @@
 
           if (o.status === "已出貨") {
             state.unshipped = state.unshipped.filter(item => !(item.brand === o.brand && item.rowNum === o.rowNum));
+            // 若該表有結帳欄，出貨後同步加入廠商待結帳清單
+            const cfg = state.config[o.brand];
+            if (cfg && cfg.hasSettleCol && o.amount && o.amount > 0) {
+              state.unsettled.unshift({ ...o });
+            }
           }
 
           closeAllSheets();
@@ -2311,16 +2790,68 @@
     }
 
     /*************************************************************************
-     * 7. SHEET 3: Settings & Connection Sheet
+     * 7. Keyboard Helper Bar (上一格 / 下一格 / 完成) & Sheet Helpers
      *************************************************************************/
+    function getFocusableFieldsInScope() {
+      const openSheetEl = document.querySelector(".ios-sheet.open");
+      const root = openSheetEl || document.getElementById("main-content");
+      if (!root) return [];
+      return Array.from(root.querySelectorAll('input:not([type="hidden"]):not([disabled]), textarea:not([disabled])'))
+        .filter(el => el.offsetParent !== null);
+    }
+
+    function focusAdjacentInput(step) {
+      const fields = getFocusableFieldsInScope();
+      const idx = fields.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const next = fields[idx + step];
+      if (next) {
+        haptic();
+        next.focus();
+        if (next.select && next.type === "number") next.select();
+        next.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        dismissKeyboard();
+      }
+    }
+
+    function dismissKeyboard() {
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
+      document.getElementById("kb-bar").classList.remove("visible");
+    }
+
+    document.addEventListener("focusin", e => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+        document.getElementById("kb-bar").classList.add("visible");
+      }
+    });
+
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        const ae = document.activeElement;
+        if (!ae || (ae.tagName !== "INPUT" && ae.tagName !== "TEXTAREA")) {
+          document.getElementById("kb-bar").classList.remove("visible");
+        }
+      }, 120);
+    });
+
+    // Enter 鍵在一般輸入框自動跳下一格
+    document.addEventListener("keydown", e => {
+      if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") {
+        if (e.target.id === "cust-search-input") return;
+        const openSheetEl = document.querySelector(".ios-sheet.open");
+        if (openSheetEl) {
+          e.preventDefault();
+          focusAdjacentInput(1);
+        }
+      }
+    });
+
     function openSettingsSheet() {
       haptic();
-      const modeNames = {
-        gas: "GAS Web App 原生連線",
-        api: "雲端試算表 API 已連線",
-        demo: "離線模式"
-      };
-      document.getElementById("set-mode-label").textContent = modeNames[state.mode] || "已連線";
+      document.getElementById("set-mode-label").textContent = state.mode === "gas" ? "GAS Web App 原生連線" : "雲端試算表 API 已連線";
       setTheme(document.documentElement.getAttribute("data-theme") || "light");
       openSheet("settings-sheet");
     }
@@ -2341,12 +2872,13 @@
     }
 
     function closeAllSheets() {
+      dismissKeyboard();
       document.getElementById("sheet-overlay").classList.remove("open");
       document.querySelectorAll(".ios-sheet").forEach(s => s.classList.remove("open"));
     }
 
     /*************************************************************************
-     * 8. Boot Lifecycle (Zero Splash Delay)
+     * 8. Boot Lifecycle
      *************************************************************************/
     window.addEventListener("DOMContentLoaded", () => {
       try {
@@ -2358,7 +2890,6 @@
 
       syncFromBackend(false);
 
-      // Optional LINE LIFF silent init
       if (typeof liff !== "undefined") {
         liff.init({ liffId: "2009830086-be7xTyPC" }).catch(() => {});
       }

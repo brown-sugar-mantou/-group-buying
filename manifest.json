@@ -1,0 +1,30 @@
+{
+  "name": "樂鎂團購｜iOS 系統商操作台",
+  "short_name": "樂鎂系統台",
+  "description": "樂鎂團購 iOS 原生風格系統商操作台：即時連動試算表、全站待出貨佇列與快速批發建單。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F7",
+  "theme_color": "#007AFF",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

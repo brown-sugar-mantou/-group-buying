@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>團購系統 v4.6 - 旗艦視覺完全體 (未壓縮完整版)</title>
+  
+  <!-- 鎖定縮放與沉浸式頂部設定：確保在手機上像原生 APP，不被隨意放大縮小 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  
+  <!-- PWA & iOS 桌面化設定：讓 Web App 具有原生 APP 的質感與全螢幕體驗 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="團購系統">
+  <meta name="theme-color" content="#ffffff">
+  
+  <!-- 引入設計師字體：Montserrat 用於標題，Inter 用於內文，提升整體高級感 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- 外部資源載入：Lucide Icons 向量圖示庫 與 LINE LIFF SDK -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    /************************************************
+     * 1. 核心設計系統 (Design System & Variables)
+     ************************************************/
+    :root {
+      /* 亮色模式定義 (iOS 標準色盤的高級版本) */
+      --bg: #F2F2F7;
+      --card-bg: #FFFFFF;
+      --primary: #1C1C1E; 
+      --accent: #007AFF; 
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --accent-hover: #0056B3;
+      --text: #1C1C1E;
+      --text-soft: #8E8E93;
+      --separator: rgba(60, 60, 67, 0.12);
+      --input-bg: #F2F2F7;
+      --shadow-sm: 0 2px 10px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-lg: 0 15px 40px rgba(0,0,0,0.12);
+      --nav-height: 88px;
+      --danger: #FF3B30;
+      --success: #34C759;
+      --warning: #FF9500;
+      --glass: rgba(255, 255, 255, 0.75);
+    }
+
+    [data-theme="dark"] {
+      /* 暗黑模式定義 (OLED 深邃沉浸風格) */
+      --bg: #000000;
+      --card-bg: #1C1C1E;
+      --primary: #F2F2F7;
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --text: #FFFFFF;
+      --text-soft: rgba(235, 235, 245, 0.6);
+      --separator: rgba(84, 84, 88, 0.5);
+      --input-bg: #2C2C2E;
+      --glass: rgba(28, 28, 30, 0.85);
+    }
+
+    /************************************************
+     * 2. 全域基礎樣式 (Global Base)
+     ************************************************/
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang TC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      /* 預留底部導覽列與 iOS 橫條的空間 */
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: hidden; /* 外層不滾動，由分頁容器自行控制滾動 */
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1), color 0.5s ease;
+    }
+
+    /* 隱藏捲軸但保留滾動功能，讓畫面更乾淨 */
+    ::-webkit-scrollbar { 
+      display: none; 
+    }
+    
+    /* 粒子畫布：沉浸式動態背景 */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    /************************************************
+     * 3. 歡迎頁視覺強化 (豪華 Logo 與 字體)
+     ************************************************/
+    #welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    #welcome-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-50px) scale(1.05);
+    }
+    
+    .welcome-container {
+      text-align: center;
+      width: 100%;
+      max-width: 340px;
+      padding: 30px;
+    }
+    
+    /* 旗艦級 Logo 複合設計 */
+    .logo-wrapper {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo-box {
+      width: 150px;
+      height: 150px;
+      background: linear-gradient(135deg, var(--accent) 0%, #5856D6 100%);
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 35px 70px rgba(0, 122, 255, 0.45);
+      position: relative;
+      z-index: 5;
+      overflow: hidden;
+      animation: logoMainFloat 4s ease-in-out infinite;
+    }
+    
+    /* 豪華購物車 SVG：填充撐滿感 */
+    .rich-cart-icon {
+      width: 110px;
+      height: 110px;
+      fill: white;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.25));
+      z-index: 6;
+      transition: filter 0.3s ease;
+    }
+    
+    /* 閃爍掃光動畫層 */
+    .logo-box::after {
+      content: '';
+      position: absolute;
+      top: -50%; 
+      left: -160%;
+      width: 120%; 
+      height: 200%;
+      background: linear-gradient(95deg, transparent, rgba(255,255,255,0.45), transparent);
+      transform: rotate(25deg);
+      animation: shimmerEffect 4s infinite;
+    }
+    
+    /* 裝飾性旋轉背板 */
+    .logo-bg-decor {
+      position: absolute;
+      width: 145px; height: 145px;
+      background: var(--accent);
+      opacity: 0.15;
+      border-radius: 45px;
+      transform: rotate(-12deg);
+      z-index: 2;
+      animation: logoRotateBack 20s linear infinite;
+    }
+    
+    /* 底部發光暈染 */
+    .logo-glow {
+      position: absolute;
+      inset: -50px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 75%);
+      z-index: 1;
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+
+    /* 歡迎頁動畫定義 */
+    @keyframes shimmerEffect { 
+      0% { left: -160%; } 
+      25% { left: 160%; } 
+      100% { left: 160%; } 
+    }
+    
+    @keyframes logoMainFloat { 
+      0%, 100% { transform: translateY(0) rotate(0); } 
+      50% { transform: translateY(-20px) rotate(1.5deg); } 
+    }
+    
+    @keyframes logoRotateBack { 
+      from { transform: rotate(0deg); } 
+      to { transform: rotate(360deg); } 
+    }
+    
+    @keyframes glowPulse { 
+      0%, 100% { opacity: 0.25; transform: scale(1); } 
+      50% { opacity: 0.55; transform: scale(1.15); } 
+    }
+
+    .welcome-title { 
+      font-family: 'Montserrat', sans-serif;
+      font-size: 3rem; 
+      font-weight: 900; 
+      letter-spacing: -2.5px; 
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    
+    .welcome-subtitle { 
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem; 
+      color: var(--accent); 
+      margin-bottom: 60px; 
+      font-weight: 800; 
+      letter-spacing: 6px; 
+      text-transform: uppercase;
+      opacity: 0.95;
+    }
+    
+    .welcome-btn {
+      width: 100%;
+      padding: 24px;
+      background: var(--primary);
+      color: var(--card-bg);
+      border: none;
+      border-radius: 28px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    }
+    
+    .welcome-btn:active { 
+      transform: scale(0.92); 
+      opacity: 0.9; 
+    }
+
+    /************************************************
+     * 4. 頁面系統 (手勢滑動與鎖定)
+     ************************************************/
+    .main-wrapper {
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      position: relative;
+    }
+    
+    .page {
+      position: absolute;
+      top: 0; 
+      left: 0;
+      width: 100%; 
+      height: 100%;
+      padding: calc(env(safe-area-inset-top) + 20px) 20px 140px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+      transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.5s ease;
+    }
+    
+    .page.active { 
+      display: block; 
+    }
+    
+    /* 轉場動畫樣式 */
+    .slide-left-exit { transform: translateX(-100%); opacity: 0; }
+    .slide-right-exit { transform: translateX(100%); opacity: 0; }
+
+    header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 32px; 
+      padding: 0 8px; 
+    }
+    
+    header h1 { 
+      font-size: 2rem; 
+      font-weight: 900; 
+      letter-spacing: -1px; 
+    }
+
+    .theme-btn { 
+      width: 48px; 
+      height: 48px; 
+      border-radius: 20px; 
+      background: var(--card-bg); 
+      border: 1.5px solid var(--separator); 
+      color: var(--text); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      cursor: pointer; 
+      box-shadow: var(--shadow-sm); 
+      transition: transform 0.3s ease, background 0.3s ease; 
+    }
+    
+    .theme-btn:active { 
+      transform: scale(0.85); 
+      background: var(--input-bg); 
+    }
+
+    /************************************************
+     * 5. 品牌大卡片牆 (Visual Menu)
+     ************************************************/
+    .brand-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+    
+    .brand-card {
+      background: var(--card-bg);
+      border-radius: 32px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--separator);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .brand-card:active { 
+      transform: scale(0.94); 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02); 
+    }
+    
+    .brand-icon {
+      width: 54px; 
+      height: 50px;
+      background: var(--accent-soft);
+      border-radius: 18px;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      margin-bottom: 18px; 
+      color: var(--accent);
+    }
+    
+    .brand-name { 
+      font-weight: 800; 
+      font-size: 1.15rem; 
+      margin-bottom: 6px; 
+      line-height: 1.2; 
+    }
+    
+    .brand-tag { 
+      font-size: 0.8rem; 
+      font-weight: 700; 
+      color: var(--text-soft); 
+    }
+
+    /************************************************
+     * 6. 下單系統抽屜與狀態 (即時統計)
+     ************************************************/
+    .sheet-overlay {
+      position: fixed; 
+      inset: 0; 
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(15px); 
+      -webkit-backdrop-filter: blur(15px);
+      z-index: 20000; 
+      visibility: hidden; 
+      opacity: 0; 
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    
+    .sheet-overlay.visible { 
+      visibility: visible; 
+      opacity: 1; 
+    }
+    
+    .bottom-sheet {
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 0;
+      background: var(--card-bg); 
+      border-radius: 44px 44px 0 0;
+      padding: 16px 24px calc(50px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.2, 1);
+      z-index: 20001; 
+      max-height: 94vh; 
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -20px 50px rgba(0,0,0,0.18);
+    }
+    
+    .bottom-sheet.visible { 
+      transform: translateY(0); 
+    }
+    
+    .sheet-handle { 
+      width: 50px; 
+      height: 6px; 
+      background: var(--separator); 
+      border-radius: 3px; 
+      margin: 0 auto 32px; 
+      opacity: 0.6; 
+    }
+
+    /* 即時統計膠囊：選購數量時動態浮現 */
+    .summary-capsule {
+      display: inline-flex; 
+      align-items: center; 
+      gap: 10px;
+      padding: 12px 22px; 
+      background: var(--accent-soft); 
+      color: var(--accent);
+      border-radius: 100px; 
+      font-weight: 800; 
+      font-size: 0.95rem;
+      margin-bottom: 28px; 
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+      border: 1.5px solid rgba(0, 122, 255, 0.2);
+      transform: scale(0.85); 
+      opacity: 0;
+    }
+    
+    .summary-capsule.active { 
+      transform: scale(1); 
+      opacity: 1; 
+    }
+
+    /* 產品手動輸入列 */
+    .qty-row {
+      background: var(--input-bg); 
+      border-radius: 26px;
+      padding: 16px 24px; 
+      display: flex; 
+      justify-content: space-between;
+      align-items: center; 
+      margin-bottom: 14px; 
+      transition: background 0.3s ease;
+    }
+    
+    .qty-label { 
+      font-weight: 700; 
+      font-size: 1.1rem; 
+      color: var(--text); 
+      flex: 1; 
+      padding-right: 15px; 
+    }
+    
+    .qty-manual-input {
+      width: 90px; 
+      padding: 15px; 
+      background: var(--card-bg);
+      border: 2px solid transparent; 
+      border-radius: 18px;
+      text-align: center; 
+      font-weight: 800; 
+      font-size: 1.25rem;
+      color: var(--accent); 
+      outline: none; 
+      box-shadow: var(--shadow-sm);
+      transition: all 0.3s ease;
+      user-select: auto !important; 
+      -webkit-user-select: auto !important;
+    }
+    
+    .qty-manual-input:focus { 
+      border-color: var(--accent); 
+      box-shadow: 0 0 0 5px var(--accent-soft); 
+      background: var(--card-bg); 
+    }
+
+    /************************************************
+     * 7. 表單與資料輸入 (完美比例與跨裝置相容)
+     ************************************************/
+    .section-title { 
+      font-size: 1.05rem; 
+      font-weight: 800; 
+      color: var(--text-soft); 
+      margin: 40px 0 20px 6px; 
+      display: flex; 
+      align-items: center; 
+      gap: 10px; 
+      text-transform: uppercase; 
+      letter-spacing: 1px; 
+    }
+    
+    .input-box { 
+      margin-bottom: 18px; 
+      position: relative; 
+      width: 100%; 
+    }
+    
+    .input-box i { 
+      position: absolute; 
+      left: 20px; 
+      top: 50%; 
+      transform: translateY(-50%); 
+      color: var(--text-soft); 
+      width: 22px; 
+      z-index: 2; 
+      pointer-events: none; 
+      transition: color 0.3s ease; 
+    }
+    
+    .modern-input {
+      width: 100%; 
+      height: 64px;
+      padding: 0 20px 0 58px;
+      background: var(--input-bg); 
+      border: 2.5px solid transparent;
+      border-radius: 22px; 
+      font-size: 1.15rem; 
+      color: var(--text);
+      font-weight: 600; 
+      outline: none; 
+      transition: border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease, background 0.4s ease;
+      -webkit-appearance: none; 
+      appearance: none; 
+      display: flex; 
+      align-items: center;
+      user-select: auto !important; 
+      -webkit-user-select: auto !important;
+    }
+    
+    .modern-input:focus { 
+      border-color: var(--accent); 
+      background: var(--card-bg); 
+      box-shadow: 0 8px 25px rgba(0, 122, 255, 0.12); 
+    }
+    
+    .modern-input:focus + i { 
+      color: var(--accent); 
+    }
+    
+    /* 修正日期選擇器在行動裝置的顯示比例，與其他輸入框對齊 */
+    input[type="date"].modern-input { 
+      line-height: 1.1; 
+      padding-top: 0; 
+      padding-bottom: 0; 
+    }
+
+    .main-btn {
+      width: 100%; 
+      padding: 24px;
+      background: var(--accent); 
+      color: white;
+      border: none; 
+      border-radius: 26px;
+      font-size: 1.3rem; 
+      font-weight: 800;
+      margin-top: 30px; 
+      cursor: pointer;
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 14px;
+      box-shadow: 0 12px 35px rgba(0, 122, 255, 0.4);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+    }
+    
+    .main-btn:active { 
+      transform: scale(0.95); 
+      opacity: 0.9; 
+    }
+    
+    .main-btn:disabled { 
+      background: var(--text-soft); 
+      box-shadow: none; 
+      cursor: not-allowed; 
+      opacity: 0.6; 
+    }
+
+    /************************************************
+     * 8. 紀錄系統 (手風琴摺疊卡片)
+     ************************************************/
+    .record-card {
+      background: var(--card-bg); 
+      border-radius: 36px;
+      padding: 26px; 
+      margin-bottom: 22px;
+      border: 1.5px solid var(--separator);
+      box-shadow: var(--shadow-sm); 
+      cursor: pointer;
+      overflow: hidden; 
+      transition: all 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+      position: relative;
+    }
+    
+    .record-card.expanded { 
+      border-color: var(--accent); 
+      box-shadow: var(--shadow-lg); 
+      transform: scale(1.02); 
+    }
+    
+    /* 展開箭頭指示器 */
+    .record-card::after {
+      content: '▼'; 
+      position: absolute; 
+      top: 32px; 
+      right: 26px;
+      font-size: 0.7rem; 
+      color: var(--text-soft); 
+      transition: transform 0.4s ease, color 0.4s ease;
+    }
+    
+    .record-card.expanded::after { 
+      transform: rotate(180deg); 
+      color: var(--accent); 
+    }
+
+    .expand-details {
+      max-height: 0; 
+      opacity: 0; 
+      transform: translateY(-15px);
+      overflow: hidden; 
+      transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease, transform 0.5s ease, margin 0.5s ease, padding 0.5s ease;
+    }
+    
+    .record-card.expanded .expand-details {
+      max-height: 1200px; 
+      opacity: 1; 
+      transform: translateY(0);
+      margin-top: 26px; 
+      padding-top: 24px; 
+      border-top: 1.5px solid var(--separator);
+    }
+    
+    .status-badge { 
+      padding: 8px 16px; 
+      border-radius: 16px; 
+      font-size: 0.8rem; 
+      font-weight: 800; 
+    }
+    
+    .status-badge.unshipped { 
+      background: #FEF3C7; 
+      color: #D97706; 
+    }
+    
+    .status-badge.shipped { 
+      background: #DCFCE7; 
+      color: #15803D; 
+    }
+
+    .record-items { 
+      background: var(--input-bg); 
+      border-radius: 22px; 
+      padding: 20px; 
+      margin-bottom: 20px; 
+      font-size: 1.05rem; 
+      font-weight: 700; 
+    }
+    
+    .record-item-row { 
+      display: flex; 
+      justify-content: space-between; 
+      padding: 8px 0; 
+      border-bottom: 1px solid rgba(0,0,0,0.03); 
+    }
+    
+    .record-item-row:last-child { 
+      border-bottom: none; 
+    }
+    
+    .record-total { 
+      border-top: 2px dashed var(--separator); 
+      margin-top: 15px; 
+      padding-top: 15px; 
+      color: var(--accent); 
+      font-size: 1.2rem; 
+      font-weight: 900; 
+    }
+
+    /************************************************
+     * 9. 系統視覺與輔助工具列 (Toast, Nav, Skeleton)
+     ************************************************/
+    .nav { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 0; 
+      background: var(--glass); 
+      backdrop-filter: blur(28px); 
+      -webkit-backdrop-filter: blur(28px); 
+      border-top: 1px solid var(--separator); 
+      display: flex; 
+      justify-content: space-around; 
+      height: var(--nav-height); 
+      padding-bottom: env(safe-area-inset-bottom); 
+      z-index: 1000; 
+      transition: background 0.4s ease; 
+    }
+    
+    .nav-item { 
+      display: flex; 
+      flex-direction: column; 
+      align-items: center; 
+      justify-content: center; 
+      flex: 1; 
+      color: var(--text-soft); 
+      font-size: 0.8rem; 
+      font-weight: 800; 
+      gap: 6px; 
+      cursor: pointer; 
+      transition: color 0.3s ease; 
+    }
+    
+    .nav-item.active { 
+      color: var(--accent); 
+    }
+    
+    .nav-item i { 
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    }
+    
+    .nav-item.active i { 
+      transform: scale(1.2) translateY(-3px); 
+    }
+
+    .toast { 
+      position: fixed; 
+      top: calc(env(safe-area-inset-top) + 24px); 
+      left: 50%; 
+      transform: translateX(-50%) translateY(-120px); 
+      background: var(--primary); 
+      color: var(--bg); 
+      padding: 18px 34px; 
+      border-radius: 40px; 
+      font-weight: 800; 
+      z-index: 30000; 
+      display: flex; 
+      align-items: center; 
+      gap: 14px; 
+      box-shadow: var(--shadow-lg); 
+      transition: transform 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28); 
+      font-size: 1.05rem; 
+    }
+    
+    .toast.show { 
+      transform: translateX(-50%) translateY(0); 
+    }
+
+    .kb-toolbar { 
+      position: fixed; 
+      bottom: 0; 
+      left: 0; 
+      right: 0; 
+      background: var(--input-bg); 
+      border-top: 1.5px solid var(--separator); 
+      display: flex; 
+      justify-content: space-between; 
+      padding: 16px 26px; 
+      z-index: 25000; 
+      transform: translateY(100%); 
+      transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.2, 1); 
+    }
+    
+    .kb-toolbar.visible { 
+      transform: translateY(0); 
+    }
+    
+    .kb-toolbar button { 
+      background: none; 
+      border: none; 
+      color: var(--accent); 
+      font-weight: 800; 
+      font-size: 1.1rem; 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      gap: 6px; 
+    }
+
+    /* 骨架屏載入動畫 */
+    .skeleton-card { 
+      background: var(--card-bg); 
+      border-radius: 32px; 
+      padding: 24px; 
+      margin-bottom: 20px; 
+      box-shadow: var(--shadow-sm); 
+      border: 1px solid var(--separator);
+    }
+    
+    .skeleton { 
+      height: 20px; 
+      background: linear-gradient(90deg, var(--input-bg) 25%, var(--bg) 50%, var(--input-bg) 75%); 
+      background-size: 200% 100%; 
+      animation: skeleton-loading 1.5s infinite; 
+      border-radius: 12px; 
+      margin-bottom: 14px; 
+    }
+    
+    @keyframes skeleton-loading { 
+      0% { background-position: 200% 0; } 
+      100% { background-position: -200% 0; } 
+    }
+
+    /* 成功勾選層動畫 */
+    .success-overlay { 
+      position: fixed; 
+      inset: 0; 
+      background: rgba(255,255,255,0.94); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      z-index: 50000; 
+      visibility: hidden; 
+      opacity: 0; 
+      transition: opacity 0.4s ease, visibility 0.4s ease; 
+    }
+    
+    .success-overlay.show { 
+      visibility: visible; 
+      opacity: 1; 
+    }
+    
+    .success-box { 
+      width: 150px; 
+      height: 150px; 
+      background: var(--success); 
+      border-radius: 52px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      color: white; 
+      box-shadow: 0 25px 60px rgba(52, 199, 89, 0.45); 
+      animation: successPopEffect 0.6s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; 
+    }
+    
+    @keyframes successPopEffect { 
+      from { scale: 0; transform: rotate(-20deg); } 
+      to { scale: 1; transform: rotate(0); } 
+    }
+
+    /* 搖晃錯誤防呆提示 */
+    .shake { 
+      animation: shakeLogic 0.45s; 
+      border-color: var(--danger) !important; 
+      box-shadow: 0 0 0 6px rgba(255, 59, 48, 0.12) !important; 
+    }
+    
+    @keyframes shakeLogic { 
+      0%, 100% { transform: translateX(0); } 
+      25% { transform: translateX(-10px); } 
+      75% { transform: translateX(10px); } 
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 動態粒子背景畫布 -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ==========================================
+       1. 啟動歡迎頁面 (旗艦視覺)
+       ========================================== -->
+  <div id="welcome-overlay">
+    <div class="welcome-container">
+      <div class="logo-wrapper">
+        <div class="logo-glow"></div>
+        <div class="logo-bg-decor"></div>
+        <div class="logo-box">
+          <svg class="rich-cart-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+            <rect x="9" y="8" width="4" height="4" rx="1.5" opacity="0.8"/>
+            <rect x="14" y="6" width="5" height="6" rx="1.5" opacity="0.9"/>
+            <path d="M10 5l2 2" stroke="white" stroke-width="1" stroke-linecap="round" opacity="0.5"/>
+          </svg>
+        </div>
+      </div>
+      <h1 class="welcome-title">團購系統</h1>
+      <p class="welcome-subtitle">GROUP BUYING SYSTEM</p>
+      
+      <!-- 進入系統按鈕 -->
+      <button class="welcome-btn" onclick="enterApp()">下單 / 查詢</button>
+    </div>
+  </div>
+
+  <!-- 成功提示層 -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-box">
+      <i data-lucide="check" size="85"></i>
+    </div>
+  </div>
+
+  <!-- 系統訊息膠囊 Toast -->
+  <div class="toast" id="toast">
+    <i data-lucide="bell-ring" size="24"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ==========================================
+       2. 主系統容器 (手勢滑動區)
+       ========================================== -->
+  <div class="main-wrapper" id="swipe-container">
+    <div class="container">
+      
+      <!-- 分頁 1: 品牌網格 (下單) -->
+      <div id="page-order" class="page active">
+        <header>
+          <h1>開始團購</h1>
+          <button class="theme-btn" onclick="toggleTheme()">
+            <i data-lucide="moon"></i>
+          </button>
+        </header>
+        <p style="color:var(--text-soft); font-weight:800; margin: 0 0 30px 8px; font-size: 0.95rem;">請點選要下單的商品品牌</p>
+        
+        <div class="brand-grid" id="brand-grid">
+          <!-- 初始化時顯示骨架屏，等待動態載入或立即渲染 -->
+          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
+          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
+          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
+          <div class="skeleton-card" style="padding: 20px;"><div class="skeleton" style="width: 50px; height: 50px; border-radius: 15px;"></div><div class="skeleton" style="width: 80%;"></div></div>
+        </div>
+      </div>
+
+      <!-- 分頁 2: 查詢與紀錄 (展開卡片) -->
+      <div id="page-history" class="page">
+        <header>
+          <h1>查詢紀錄</h1>
+          <div style="font-size: 0.75rem; color: var(--text-soft); font-weight: 800;">點擊展開詳細內容</div>
+        </header>
+        
+        <div class="card" style="padding: 26px; border-radius: 40px; background:var(--card-bg); border:1.5px solid var(--separator); box-shadow:var(--shadow-md);">
+          <div class="input-box">
+            <i data-lucide="user"></i>
+            <input type="text" id="q-name" class="modern-input" placeholder="姓名">
+          </div>
+          <div class="input-box">
+            <i data-lucide="phone"></i>
+            <input type="tel" id="q-phone" class="modern-input" placeholder="手機號碼">
+          </div>
+          <button class="main-btn" onclick="searchOrders()" id="search-btn">
+            <i data-lucide="search" size="24"></i> 搜尋我的訂單
+          </button>
+        </div>
+        
+        <div id="results-area" style="margin-top: 36px;">
+          <!-- 預設空狀態提示區 -->
+          <div style="text-align:center; padding:60px 20px; opacity: 0.35;">
+            <i data-lucide="database-backup" size="68" style="margin-bottom: 20px;"></i>
+            <p style="font-weight:800; font-size:1.15rem; margin-top:20px;">檢索雲端試算表中...</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       3. 下單抽屜 (手動輸入與即時統計)
+       ========================================== -->
+  <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheets()"></div>
+  <div class="bottom-sheet" id="order-sheet">
+    <div class="sheet-handle"></div>
+    <div style="margin-bottom: 30px;">
+      <h2 id="sheet-title" style="font-size: 1.85rem; font-weight: 900;">品牌名稱</h2>
+      <p style="color:var(--accent); font-weight:800; font-size: 0.9rem; margin-top: 6px;">115年度 團購系統</p>
+    </div>
+
+    <!-- 即時統計膠囊 -->
+    <div id="summary-capsule" class="summary-capsule">
+      <i data-lucide="shopping-cart" size="16"></i> 
+      <span id="summary-text">已選 0 品項</span>
+    </div>
+
+    <div class="section-title"><i data-lucide="edit-3" size="20"></i> 填寫品項數量</div>
+    <div id="item-fields">
+      <!-- 產品手動輸入列由 JS 動態產生 -->
+    </div>
+
+    <div class="section-title"><i data-lucide="info" size="20"></i> 配送與單號資訊</div>
+    <div class="input-box">
+      <i data-lucide="user"></i>
+      <input type="text" id="f-name" class="modern-input" placeholder="收件人姓名 (必填)">
+    </div>
+    <div class="input-box">
+      <i data-lucide="phone"></i>
+      <input type="tel" id="f-phone" class="modern-input" placeholder="聯絡電話 (必填)">
+    </div>
+    <div class="input-box">
+      <i data-lucide="map-pin"></i>
+      <input type="text" id="f-address" class="modern-input" placeholder="詳細收件地址 (選填)">
+    </div>
+    <div class="input-box">
+      <i data-lucide="hash"></i>
+      <input type="text" id="f-oid" class="modern-input" placeholder="系統單號 (選填)">
+    </div>
+    <div class="input-box">
+      <i data-lucide="message-square"></i>
+      <input type="text" id="f-note" class="modern-input" placeholder="備註事項 (選填)">
+    </div>
+
+    <button class="main-btn" id="submit-btn" onclick="submitNewOrder()">
+      <i data-lucide="check-circle-2" size="28"></i> 確認並送出訂單
+    </button>
+  </div>
+
+  <!-- ==========================================
+       4. 出貨管理抽屜 (管理員專用)
+       ========================================== -->
+  <div class="bottom-sheet" id="admin-sheet">
+    <div class="sheet-handle"></div>
+    <h2 style="margin-bottom: 28px; font-weight: 900;">編輯出貨資訊</h2>
+    <input type="hidden" id="edit-brand">
+    <input type="hidden" id="edit-row">
+    
+    <div class="section-title">物流進度</div>
+    <div class="input-box">
+      <i data-lucide="calendar"></i>
+      <input type="date" id="u-date" class="modern-input">
+    </div>
+    <div class="input-box">
+      <i data-lucide="truck"></i>
+      <!-- 【已修正】物流選單文字，精準對齊試算表的下拉選單項目 -->
+      <select id="u-carrier" class="modern-input" style="padding-left: 58px; -webkit-appearance: none;">
+        <option value="">選擇物流業者...</option>
+        <option value="新竹">新竹</option>
+        <option value="大榮">大榮</option>
+        <option value="黑貓">黑貓</option>
+        <option value="郵局">郵局</option>
+      </select>
+    </div>
+    <div class="input-box">
+      <i data-lucide="barcode"></i>
+      <input type="text" id="u-track" class="modern-input" placeholder="物流追蹤單號">
+    </div>
+    
+    <div class="section-title">數據修改</div>
+    <div class="input-box">
+      <i data-lucide="hash"></i>
+      <input type="text" id="u-oid" class="modern-input" placeholder="修改單號">
+    </div>
+    <div class="input-box">
+      <i data-lucide="sticky-note"></i>
+      <input type="text" id="u-note" class="modern-input" placeholder="修改備註">
+    </div>
+    
+    <button class="main-btn" onclick="updateOrder()" id="update-btn">
+      <i data-lucide="save" size="24"></i> 儲存更新
+    </button>
+  </div>
+
+  <!-- ==========================================
+       5. 底部導覽列與虛擬鍵盤工具列
+       ========================================== -->
+  <nav class="nav">
+    <div class="nav-item active" id="nav-order" onclick="switchTab('order')">
+      <i data-lucide="layout-grid" size="28"></i>
+      <span>下單</span>
+    </div>
+    <div class="nav-item" id="nav-history" onclick="switchTab('history')">
+      <i data-lucide="file-text" size="28"></i>
+      <span>紀錄</span>
+      <span id="order-badge" class="badge" style="position:absolute; top:-6px; right:15px; background:var(--danger); color:white; font-size:0.75rem; font-weight:900; padding:3px 8px; border-radius:14px; display:none; border:2.5px solid var(--card-bg);">0</span>
+    </div>
+  </nav>
+
+  <div id="kb-toolbar" class="kb-toolbar">
+    <div style="display:flex; gap:18px;">
+      <button onclick="focusPrev()"><i data-lucide="chevron-up" style="margin-right: 4px;"></i>上一個</button>
+      <button onclick="focusNext()">下一個<i data-lucide="chevron-down" style="margin-left: 4px;"></i></button>
+    </div>
+    <button onclick="blurAll()" style="font-weight:900; color:var(--text);">完成</button>
+  </div>
+
+  <script>
+    /************************************************
+     * 10. 全域配置與初始化 (動態配置架構)
+     ************************************************/
+    lucide.createIcons();
+
+    // 系統變數，後續可被 dynamicSystemConfig 覆蓋
+    let dynamicSystemConfig = {};
+    let selectedBrand = "";
+    let inputsArr = [];
+    let currentTab = 'order';
+    
+    // 用於手勢滑動判斷的變數
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
+
+    // 實體觸覺回饋 API 封裝 (Haptic Feedback)
+    function haptic(mode = 'light') {
+      if (!navigator.vibrate) return;
+      if (mode === 'light') {
+        navigator.vibrate(15);
+      } else if (mode === 'heavy') {
+        navigator.vibrate([25, 55, 25]);
+      }
+    }
+
+    // 進入系統：淡出歡迎畫面
+    function enterApp() { 
+      haptic(); 
+      document.getElementById('welcome-overlay').classList.add('fade-out'); 
+    }
+
+    // 切換深淺模式 (Dark Mode Toggle)
+    function toggleTheme() {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      lucide.createIcons(); 
+      haptic();
+    }
+
+    /************************************************
+     * 11. 手勢導航控制 (方案 2: 防誤觸邏輯)
+     ************************************************/
+    const swipeContainer = document.getElementById('swipe-container');
+    
+    swipeContainer.addEventListener('touchstart', e => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      isSwiping = true;
+    }, {passive: true});
+
+    swipeContainer.addEventListener('touchend', e => {
+      if (!isSwiping) return;
+      const deltaX = touchStartX - e.changedTouches[0].clientX;
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      
+      // 確保水平位移大於垂直位移 (防止在滾動頁面時意外切換)
+      // 且位移距離超過 130px 才觸發
+      if (Math.abs(deltaX) > 130 && Math.abs(deltaX) > Math.abs(deltaY)) {
+        if (deltaX > 0 && currentTab === 'order') {
+          switchTab('history');
+        } else if (deltaX < 0 && currentTab === 'history') {
+          switchTab('order');
+        }
+      }
+      isSwiping = false;
+    }, {passive: true});
+
+    function switchTab(tab) {
+      if (tab === currentTab) return;
+      haptic();
+      
+      const next = document.getElementById(`page-${tab}`);
+      const prev = document.getElementById(`page-${currentTab}`);
+      
+      // 更新底部導覽列 UI
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`nav-${tab}`).classList.add('active');
+
+      // 執行滑動轉場動畫
+      prev.classList.add(tab === 'history' ? 'slide-left-exit' : 'slide-right-exit');
+      
+      setTimeout(() => {
+        prev.classList.remove('active', 'slide-left-exit', 'slide-right-exit');
+        prev.style.display = ''; // 【重要修復】清除舊狀態，防止頁面重疊
+        
+        next.style.display = 'block';
+        next.classList.remove('slide-left-exit', 'slide-right-exit');
+        
+        // 延遲一點點加上 active 確保 opacity 動畫生效
+        setTimeout(() => {
+          next.classList.add('active');
+        }, 50);
+      }, 450);
+
+      currentTab = tab;
+      
+      // 切換分頁時收起虛擬鍵盤工具列
+      document.getElementById('kb-toolbar').classList.remove('visible');
+    }
+
+    /************************************************
+     * 12. 品牌與下單邏輯 (動態建構)
+     ************************************************/
+    function loadSystemConfig() {
+      // 請求 AppsScript 後端取得即時配置
+      if (typeof google !== 'undefined') {
+        google.script.run.withSuccessHandler(res => {
+          try {
+            dynamicSystemConfig = JSON.parse(res);
+            renderBrandGrid();
+          } catch(e) {
+            console.error("配置解析失敗", e);
+            document.getElementById('brand-grid').innerHTML = `<p style="color:var(--danger); padding: 20px;">載入失敗，請重新整理</p>`;
+          }
+        }).getSystemConfig();
+      } else {
+        // 本地預覽模擬資料
+        console.log("Local preview mode: loading mock config");
+        setTimeout(() => {
+          dynamicSystemConfig = {
+            "東東芋圓": { items: ["芋圓", "番薯圓", "綜合"] },
+            "餐包": { items: ["A帕瑪森", "B奶酥", "C鹹奶油"] },
+            "芋頭": { items: ["訂購數量(包)"] },
+            "樹薯": { items: ["訂購數量(包)"] },
+            "薑母原汁": { items: ["420ml", "600ml"] },
+            "米香花生*4種": { items: ["A胚芽米", "B海苔", "C蕎麥", "D小麥"] },
+            "中華米香": { items: ["訂購數量(包)"] },
+            "米香花生": { items: ["A胚芽米", "B五穀米"] },
+            "櫛瓜": { items: ["A級袋數", "B級組數"] },
+            "黑芝麻杏仁粉": { items: ["數量(罐)"] },
+            "椒鹽四重奏": { items: ["A唐辛子", "B芥末", "C青蔥", "D蒜香"] }
+          };
+          renderBrandGrid();
+        }, 1500);
+      }
+    }
+
+    function renderBrandGrid() {
+      const grid = document.getElementById('brand-grid');
+      grid.innerHTML = ""; // 清空骨架屏
+      
+      Object.keys(dynamicSystemConfig).forEach(brand => {
+        const itemNames = dynamicSystemConfig[brand].items;
+        const card = document.createElement('div');
+        card.className = 'brand-card';
+        card.innerHTML = `
+          <div class="brand-icon"><i data-lucide="package" size="26"></i></div>
+          <div class="brand-name">${brand}</div>
+          <div class="brand-tag">${itemNames.length} 品項可用</div>
+        `;
+        card.onclick = () => openOrderSheet(brand);
+        grid.appendChild(card);
+      });
+      
+      lucide.createIcons();
+    }
+
+    function openOrderSheet(brand) {
+      haptic();
+      selectedBrand = brand;
+      document.getElementById('sheet-title').innerText = brand;
+      
+      const fields = document.getElementById('item-fields');
+      fields.innerHTML = "";
+      
+      const itemNames = dynamicSystemConfig[brand].items;
+      
+      itemNames.forEach((name, idx) => {
+        fields.innerHTML += `
+          <div class="qty-row">
+            <span class="qty-label">${name}</span>
+            <input type="number" 
+                   id="qty-input-${idx}" 
+                   class="qty-manual-input" 
+                   value="0" 
+                   min="0" 
+                   inputmode="numeric" 
+                   oninput="updateOrderSummary()" 
+                   onclick="this.select()">
+          </div>
+        `;
+      });
+
+      document.getElementById('sheet-overlay').classList.add('visible');
+      document.getElementById('order-sheet').classList.add('visible');
+      
+      updateOrderSummary();
+      refreshInputsList();
+    }
+
+    // 方案 1: 即時統計邏輯更新
+    function updateOrderSummary() {
+      const inputs = document.querySelectorAll('.qty-manual-input');
+      let typeCount = 0;
+      let totalCount = 0;
+      
+      inputs.forEach(inp => {
+        const v = parseInt(inp.value) || 0;
+        if (v > 0) {
+          typeCount++;
+          totalCount += v;
+        }
+      });
+      
+      const capsule = document.getElementById('summary-capsule');
+      const text = document.getElementById('summary-text');
+      
+      if (totalCount > 0) {
+        capsule.classList.add('active');
+        text.innerText = `選購 ${typeCount} 品項，共 ${totalCount} 件`;
+      } else {
+        capsule.classList.remove('active');
+      }
+    }
+
+    function closeSheets() {
+      document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('visible'));
+      document.getElementById('sheet-overlay').classList.remove('visible');
+      document.getElementById('kb-toolbar').classList.remove('visible');
+    }
+
+    /************************************************
+     * 13. 後端 GS 下單邏輯對接
+     ************************************************/
+    function showToast(msg, isLong = false) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => {
+        t.classList.remove('show');
+      }, isLong ? 5000 : 3500);
+    }
+
+    function submitNewOrder() {
+      const name = document.getElementById('f-name').value.trim();
+      const phone = document.getElementById('f-phone').value.trim();
+      
+      // 嚴謹的錯誤防呆與震動提醒
+      if (!name) { 
+        shake('f-name'); 
+        return showToast("請填寫收件人姓名"); 
+      }
+      if (phone.length < 8) { 
+        shake('f-phone'); 
+        return showToast("聯絡電話格式不正確"); 
+      }
+      
+      const itemNames = dynamicSystemConfig[selectedBrand].items;
+      const counts = itemNames.map((_, idx) => parseInt(document.getElementById(`qty-input-${idx}`).value) || 0);
+      
+      if (counts.every(v => v === 0)) {
+        return showToast("請至少輸入一項產品數量");
+      }
+
+      haptic('heavy');
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="spin"></i> 正在同步至雲端試算表...`;
+      lucide.createIcons();
+
+      const data = {
+        brand: selectedBrand,
+        name: name,
+        phone: phone,
+        address: document.getElementById('f-address').value,
+        orderId: document.getElementById('f-oid').value,
+        note: document.getElementById('f-note').value,
+        items: counts
+      };
+
+      if (typeof google === 'undefined') {
+        console.log("Mock submission payload:", data);
+        setTimeout(() => { showSuccess(); }, 1800);
+        return;
+      }
+
+      google.script.run.withSuccessHandler(res => {
+        if (res.result === 'success') {
+          showSuccess();
+        } else {
+          showToast("上傳失敗：" + res.message);
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
+          lucide.createIcons();
+        }
+      }).withFailureHandler(err => {
+        showToast("系統錯誤：" + err.message);
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
+        lucide.createIcons();
+      }).submitOrder(data);
+    }
+
+    function showSuccess() {
+      haptic('heavy');
+      document.getElementById('success-overlay').classList.add('show');
+      
+      setTimeout(() => {
+        document.getElementById('success-overlay').classList.remove('show');
+        closeSheets();
+        resetOrderForm();
+      }, 2000);
+    }
+
+    function resetOrderForm() {
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="check-circle-2" size="28"></i> 確認送出訂單`;
+      
+      ['f-name','f-phone','f-address','f-oid','f-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.value = "";
+      });
+      lucide.createIcons();
+    }
+
+    /************************************************
+     * 14. 紀錄查詢與手風琴展開 (方案 5)
+     ************************************************/
+    function searchOrders() {
+      const n = document.getElementById('q-name').value.trim();
+      const p = document.getElementById('q-phone').value.trim();
+      
+      if (!n && !p) {
+        return showToast("請輸入姓名或電話來檢索紀錄");
+      }
+
+      haptic();
+      const resArea = document.getElementById('results-area');
+      
+      resArea.innerHTML = `
+        <div class="skeleton-card">
+          <div class="skeleton" style="width:40%"></div>
+          <div class="skeleton" style="width:90%"></div>
+          <div class="skeleton" style="width:65%"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton" style="width:30%"></div>
+          <div class="skeleton" style="width:80%"></div>
+        </div>
+      `;
+
+      if (typeof google === 'undefined') {
+        setTimeout(() => {
+          resArea.innerHTML = `<p style="text-align:center; font-weight:800; color:var(--text-soft); padding:40px;">預覽模式無法讀取雲端試算表</p>`;
+        }, 1200);
+        return;
+      }
+
+      google.script.run.withSuccessHandler(orders => {
+        if (!orders || orders.length === 0) {
+          resArea.innerHTML = `<div style="text-align:center; padding:60px 20px; opacity:0.4;"><i data-lucide="search-x" size="56"></i><p style="font-weight:800; margin-top:16px;">查無相關訂單紀錄</p></div>`;
+          lucide.createIcons(); 
+          return;
+        }
+
+        let html = "";
+        let unshippedCount = 0;
+        
+        orders.forEach(o => {
+          if(o.status === '未出貨') unshippedCount++;
+          
+          let itH = "";
+          o.items.forEach(it => { 
+            if(it.qty > 0) {
+              itH += `<div class="record-item-row"><span>${it.name}</span><span>${it.qty} 件</span></div>`; 
+            }
+          });
+          
+          let shipInfo = (o.shippedDate || o.carrier) 
+            ? `<div style="margin-top: 15px; padding: 14px; background: var(--accent-soft); border-radius: 16px; color: var(--accent); font-size: 0.85rem; font-weight: 800;"><i data-lucide="truck" size="16" style="display:inline; vertical-align:middle; margin-right:6px;"></i>${o.carrier || '物流'} • ${o.shippedDate || '日期未定'} • 單號: ${o.tracking || '無'}</div>` 
+            : "";
+
+          html += `
+            <div class="record-card" onclick="toggleExpand(this)">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:900; font-size:1.2rem;">${o.brand}</span>
+                <span class="status-badge ${o.status==='已出貨'?'shipped':'unshipped'}">${o.status}</span>
+              </div>
+              <div style="margin-top:10px; font-size:0.85rem; font-weight:700; color:var(--text-soft);">
+                📅 訂購日: ${o.date} | 📦 合計: ${o.totalQty}件
+              </div>
+              
+              <div class="expand-details">
+                <div class="record-items">
+                  ${itH}
+                  <div class="record-item-row record-total">
+                    <span>小計數量</span>
+                    <span>${o.totalQty} 件</span>
+                  </div>
+                </div>
+                
+                <div style="font-size:0.85rem; color:var(--text-soft); font-weight:600; line-height:1.6; padding:0 4px;">
+                  📍 收件地址: ${o.address || '未填寫'}<br>
+                  🧾 系統單號: ${o.orderId || '尚未編號'}<br>
+                  📝 備註事項: ${o.note || '無'}
+                </div>
+                
+                ${shipInfo}
+                
+                <button class="main-btn" 
+                        onclick="openAdminSheet('${o.brand}',${o.rowNum},'${o.shippedDate}','${o.carrier}','${o.tracking}','${o.orderId}','${o.note}'); event.stopPropagation();" 
+                        style="padding:14px; font-size:0.95rem; border-radius:18px; margin-top:20px; background:var(--accent-soft); color:var(--accent); box-shadow:none;">
+                  編輯出貨狀態
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        
+        resArea.innerHTML = html;
+        lucide.createIcons();
+        
+        // 更新 Navbar 上的未出貨提示數字
+        const badge = document.getElementById('order-badge');
+        if(unshippedCount > 0) { 
+          badge.innerText = unshippedCount; 
+          badge.style.display = "block"; 
+        } else { 
+          badge.style.display = "none"; 
+        }
+        
+      }).queryMyOrders(n, p);
+    }
+
+    function toggleExpand(el) {
+      haptic();
+      const isExpanded = el.classList.contains('expanded');
+      
+      // 收起其他已展開的卡片
+      document.querySelectorAll('.record-card').forEach(c => {
+        c.classList.remove('expanded');
+      });
+      
+      // 展開當前卡片
+      if (!isExpanded) {
+        el.classList.add('expanded');
+      }
+    }
+
+    /************************************************
+     * 15. 出貨狀態更新抽屜 (Admin)
+     ************************************************/
+    function openAdminSheet(b, r, sd, c, t, oid, n) {
+      haptic();
+      document.getElementById('edit-brand').value = b;
+      document.getElementById('edit-row').value = r;
+      document.getElementById('u-date').value = sd || "";
+      document.getElementById('u-carrier').value = c || "";
+      document.getElementById('u-track').value = t || "";
+      document.getElementById('u-oid').value = oid || "";
+      document.getElementById('u-note').value = n || "";
+      
+      document.getElementById('sheet-overlay').classList.add('visible');
+      document.getElementById('admin-sheet').classList.add('visible');
+      
+      refreshInputsList();
+    }
+
+    function updateOrder() {
+      const b = document.getElementById('edit-brand').value;
+      const r = parseInt(document.getElementById('edit-row').value);
+      
+      const btn = document.getElementById('update-btn');
+      btn.disabled = true; 
+      btn.innerText = "正在儲存變更...";
+      haptic();
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; 
+        btn.innerText = "儲存更新";
+        
+        if (res.result === 'success') {
+          showToast("更新成功", false);
+          closeSheets();
+          searchOrders(); // 自動重新整理列表
+        } else {
+          showToast("更新失敗: " + res.message);
+        }
+      }).updateShippingInfo(
+        b, r, 
+        document.getElementById('u-date').value, 
+        document.getElementById('u-carrier').value, 
+        document.getElementById('u-track').value, 
+        document.getElementById('u-oid').value, 
+        document.getElementById('u-note').value
+      );
+    }
+
+    /************************************************
+     * 16. UX 行動端增強 (震動、錯誤、虛擬鍵盤)
+     ************************************************/
+    function shake(id) {
+      const el = document.getElementById(id);
+      if(el) { 
+        el.classList.add('shake'); 
+        setTimeout(() => el.classList.remove('shake'), 450); 
+        haptic('heavy'); 
+      }
+    }
+
+    // 重新收集畫面上所有輸入框，以利工具列導航
+    function refreshInputsList() {
+      inputsArr = Array.from(document.querySelectorAll('input:not([type="hidden"]), select'));
+    }
+
+    // 顯示與隱藏鍵盤上方工具列
+    document.addEventListener('focusin', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+        document.getElementById('kb-toolbar').classList.add('visible');
+      }
+    });
+
+    document.addEventListener('focusout', () => {
+      // 延遲隱藏，避免點擊下一個 input 時工具列閃爍
+      setTimeout(() => {
+        if (!document.activeElement || document.activeElement.tagName === 'BODY') {
+          document.getElementById('kb-toolbar').classList.remove('visible');
+        }
+      }, 150);
+    });
+
+    function focusNext() { 
+      const idx = inputsArr.indexOf(document.activeElement); 
+      if (idx > -1 && idx < inputsArr.length - 1) inputsArr[idx+1].focus(); 
+    }
+    
+    function focusPrev() { 
+      const idx = inputsArr.indexOf(document.activeElement); 
+      if (idx > 0) inputsArr[idx-1].focus(); 
+    }
+    
+    function blurAll() { 
+      document.activeElement.blur(); 
+    }
+
+    /************************************************
+     * 17. 動態粒子物理引擎 (方案 4: 觸控排斥)
+     ************************************************/
+    let mouse = { x: -1000, y: -1000 };
+    
+    // 監聽觸控位置
+    window.addEventListener('touchstart', e => { 
+      mouse.x = e.touches[0].clientX; 
+      mouse.y = e.touches[0].clientY; 
+    }, {passive:true});
+    
+    window.addEventListener('touchmove', e => { 
+      mouse.x = e.touches[0].clientX; 
+      mouse.y = e.touches[0].clientY; 
+    }, {passive:true});
+    
+    window.addEventListener('touchend', () => { 
+      mouse.x = -1000; 
+      mouse.y = -1000; 
+    }, {passive:true});
+
+    function initParticles() {
+      const canvas = document.getElementById('particle-canvas'); 
+      const ctx = canvas.getContext('2d');
+      let w, h, particles = [];
+
+      function setSize() { 
+        w = canvas.width = window.innerWidth; 
+        h = canvas.height = window.innerHeight; 
+      }
+      window.onresize = setSize; 
+      setSize();
+
+      // 產生粒子
+      for (let i = 0; i < 28; i++) {
+        particles.push({ 
+          x: Math.random() * w, 
+          y: Math.random() * h, 
+          r: Math.random() * 80 + 30, 
+          vx: (Math.random() - 0.5) * 0.4, 
+          vy: (Math.random() - 0.5) * 0.4 
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h); 
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        
+        particles.forEach(p => {
+          // 計算手指與粒子的距離
+          const dx = mouse.x - p.x; 
+          const dy = mouse.y - p.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          
+          // 如果距離過近，產生排斥力
+          if (dist < 180) { 
+            const angle = Math.atan2(dy, dx); 
+            p.x -= Math.cos(angle) * 2.5; 
+            p.y -= Math.sin(angle) * 2.5; 
+          }
+          
+          // 加上隨機速度向量
+          p.x += p.vx; 
+          p.y += p.vy; 
+          
+          // 邊界檢查 (無縫穿越)
+          if (p.x < -150) p.x = w + 150; 
+          if (p.x > w + 150) p.x = -150;
+          if (p.y < -150) p.y = h + 150; 
+          if (p.y > h + 150) p.y = -150;
+          
+          ctx.beginPath(); 
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); 
+          ctx.fillStyle = accentColor + "08"; 
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /************************************************
+     * 18. 系統生命週期與 LIFF 啟動
+     ************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      // 呼叫後端獲取系統配置
+      loadSystemConfig();
+      initParticles();
+      refreshInputsList();
+      
+      // LINE LIFF 初始化
+      liff.init({ liffId: "2009830086-be7xTyPC" }).then(() => {
+        if (liff.isLoggedIn()) {
+          liff.getProfile().then(p => {
+            if(p.displayName) {
+              document.getElementById('f-name').value = p.displayName;
+              document.getElementById('q-name').value = p.displayName;
+            }
+          }).catch(e => console.log("LIFF Profile error:", e));
+        }
+      }).catch(err => console.log("LIFF initialization failed:", err));
+    });
+  </script>
+</body>
+</html>

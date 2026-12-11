@@ -598,6 +598,7 @@
       min-width: 44px;
     }
     .sheet-header-btn.bold { font-weight: 700; text-align: right; }
+    .sheet-header-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .sheet-header-center { text-align: center; min-width: 0; flex: 1; }
     .sheet-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sheet-sub { font-size: 12px; color: var(--sub); margin-top: 1px; }
@@ -762,6 +763,7 @@
       font-size: 13px;
       font-weight: 700;
     }
+    .preset-btn.active { background: var(--blue); color: #FFFFFF; }
     .preset-btn.clear { background: var(--fill); color: var(--sub); }
     .preset-btn.note-chip { background: var(--card); border: 0.5px solid var(--sep); color: var(--text); font-weight: 600; font-size: 12px; }
     .preset-btn.note-chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
@@ -786,7 +788,7 @@
       font-weight: 700;
       text-align: center;
     }
-    .sheet-cta-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .sheet-cta-primary:disabled, .sheet-cta-secondary:disabled, .sheet-cta-muted:disabled { opacity: 0.55; cursor: not-allowed; }
     .sheet-cta-secondary {
       width: 100%;
       padding: 13px 10px;
@@ -1032,7 +1034,7 @@
           </div>
           <div class="ios-row" style="align-items:flex-start;">
             <label class="form-label" for="os-note" style="padding-top:3px;">備註</label>
-            <textarea id="os-note" class="form-textarea" rows="2" enterkeyhint="done" placeholder="點下方常用標籤或手動輸入"></textarea>
+            <textarea id="os-note" class="form-textarea" rows="2" enterkeyhint="done" oninput="renderQuickNoteChips()" placeholder="點下方常用標籤或手動輸入"></textarea>
           </div>
         </div>
         <!-- 高頻備註一指快選標籤 -->
@@ -1061,7 +1063,7 @@
         <div id="ss-title" class="sheet-title">出貨作業</div>
         <div id="ss-sub" class="sheet-sub">第 0 列</div>
       </div>
-      <button class="sheet-header-btn bold" onclick="saveShipment(false)">儲存</button>
+      <button id="ss-top-save" class="sheet-header-btn bold" onclick="saveShipment(false)">儲存</button>
     </div>
 
     <div class="sheet-body">
@@ -1073,7 +1075,7 @@
           <div class="ios-row">
             <label class="form-label" for="ss-date">出貨日期</label>
             <div style="display:flex; align-items:center; gap:8px;">
-              <input id="ss-date" type="date" style="border:none; background:transparent; font-weight:600; outline:none;">
+              <input id="ss-date" type="date" oninput="updateLinePreview()" onchange="updateLinePreview()" style="border:none; background:transparent; font-weight:600; outline:none;">
               <button class="preset-btn" onclick="setTodayShipDate()">今天</button>
             </div>
           </div>
@@ -1087,10 +1089,10 @@
               <button type="button" class="ios-seg-btn" onclick="selectCarrierSeg('其他')">其他</button>
             </div>
             <div id="ss-other-wrap" class="preset-row hidden">
-              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('郵局')">郵局</button>
-              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('自取')">自取</button>
-              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('親送')">親送</button>
-              <button type="button" class="preset-btn clear" onclick="selectOtherCarrier('回頭車')">回頭車</button>
+              <button type="button" class="preset-btn clear" data-carrier="郵局" onclick="selectOtherCarrier('郵局')">郵局</button>
+              <button type="button" class="preset-btn clear" data-carrier="自取" onclick="selectOtherCarrier('自取')">自取</button>
+              <button type="button" class="preset-btn clear" data-carrier="親送" onclick="selectOtherCarrier('親送')">親送</button>
+              <button type="button" class="preset-btn clear" data-carrier="回頭車" onclick="selectOtherCarrier('回頭車')">回頭車</button>
             </div>
           </div>
 
@@ -1152,7 +1154,7 @@
           </div>
           <div class="ios-row">
             <span class="form-label">介面版本</span>
-            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.0 手機極速版</span>
+            <span style="font-size:13px; font-weight:600; color:var(--sub);">v7.1 優化極速版</span>
           </div>
         </div>
       </div>
@@ -1180,7 +1182,8 @@
       THEME: "gb_ios_theme_v7",
       PINNED_BRANDS: "gb_pinned_brands_v7",
       LOCAL_BUYERS: "gb_local_buyers_v6",
-      LAST_CONTACT: "gb_last_contact_v6"
+      LAST_CONTACT: "gb_last_contact_v6",
+      BOOTSTRAP_CACHE: "gb_bootstrap_cache_v7"
     };
     const DEFAULT_PINNED_BRANDS = ["東東芋圓", "醜饅頭", "樹薯", "薑母原汁"];
     const QUICK_NOTE_CHIPS = [
@@ -1213,6 +1216,7 @@
       custSearch: "",
       expandedSettleBrands: {},
       pendingBuyerPrefill: null,
+      pendingRowOps: new Set(), // 防止連點重複寫入（以 op|brand#rowNum 為 key）
       // Active Order Sheet state
       orderBrand: "",
       orderQtys: [],
@@ -1226,7 +1230,7 @@
     };
 
     /*************************************************************************
-     * 2. Helpers (Escape, Phone, Pinned Brands, Toast, Clipboard, Theme)
+     * 2. Helpers (Escape, Phone, Pinned Brands, Toast, Clipboard, Theme, Cache)
      *************************************************************************/
     function esc(s) {
       return String(s === null || s === undefined ? "" : s)
@@ -1235,6 +1239,27 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    // 專供放進 onclick="fn('...')" 單引號字串內的安全跳脫（防止名稱含單引號/反斜線時語法中斷）
+    function escJs(s) {
+      return String(s === null || s === undefined ? "" : s)
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r/g, "\\r")
+        .replace(/\n/g, "\\n")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function rowKey(brand, rowNum) {
+      return `${brand}#${rowNum}`;
+    }
+
+    function findUnshippedOrder(brand, rowNum) {
+      return state.unshipped.find(o => o.brand === brand && Number(o.rowNum) === Number(rowNum));
     }
 
     function normPhone(s) {
@@ -1285,6 +1310,66 @@
     function detectTransportMode() {
       if (typeof google !== "undefined" && google.script && google.script.run) return "gas";
       return "api";
+    }
+
+    function fetchJsonWithTimeout(url, options, timeoutMs) {
+      const ms = timeoutMs || 20000;
+      const hasAbort = typeof AbortController !== "undefined";
+      const controller = hasAbort ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
+      const opts = controller ? { ...(options || {}), signal: controller.signal } : (options || {});
+      return fetch(url, opts)
+        .then(r => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .catch(err => {
+          if (err && err.name === "AbortError") {
+            throw new Error("連線逾時，請檢查網路後重試");
+          }
+          throw err;
+        })
+        .finally(() => {
+          if (timer) clearTimeout(timer);
+        });
+    }
+
+    function saveBootstrapCache() {
+      try {
+        if (!state.config || Object.keys(state.config).length === 0) return;
+        const payload = {
+          config: state.config,
+          unshipped: state.unshipped,
+          unsettled: state.unsettled,
+          frequentBuyers: state.frequentBuyers,
+          summary: state.summary,
+          syncedAt: state.syncedAt,
+          cachedAt: Date.now()
+        };
+        localStorage.setItem(STORAGE_KEYS.BOOTSTRAP_CACHE, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadBootstrapCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.BOOTSTRAP_CACHE);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !data.config || Object.keys(data.config).length === 0) return false;
+        state.config = normalizeConfigMap(data.config);
+        state.unshipped = Array.isArray(data.unshipped) ? data.unshipped : [];
+        state.unsettled = Array.isArray(data.unsettled) ? data.unsettled : [];
+        state.frequentBuyers = Array.isArray(data.frequentBuyers) ? data.frequentBuyers : [];
+        state.summary = data.summary || null;
+        state.syncedAt = data.syncedAt ? `${data.syncedAt} (快取)` : "本機快取";
+        state.loading = false;
+        updateConnectionHeader();
+        updateBadges();
+        renderCurrentTab();
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function setTheme(theme) {
@@ -1414,7 +1499,7 @@
 
       const syncBtn = document.getElementById("btn-sync");
       if (syncBtn) syncBtn.querySelector("svg").classList.add("spin");
-      if (!isManual) renderCurrentTab();
+      if (!isManual && Object.keys(state.config).length === 0) renderCurrentTab();
 
       const finish = () => {
         state.loading = false;
@@ -1432,6 +1517,7 @@
         state.frequentBuyers = Array.isArray(res.frequentBuyers) ? res.frequentBuyers : [];
         state.summary = res.summary || null;
         state.syncedAt = res.syncedAt || new Date().toTimeString().slice(0, 8);
+        saveBootstrapCache();
         finish();
         if (isManual) {
           showToast(`已同步：${state.unshipped.length} 筆待出貨・${state.unsettled.length} 筆待結帳`);
@@ -1447,7 +1533,7 @@
       if (state.mode === "gas") {
         const runner = google.script.run;
         if (typeof runner.getOperatorBootstrap === "function") {
-          runner.withSuccessHandler(applyBootstrap).withFailureHandler(onError).getOperatorBootstrap();
+          runner.withSuccessHandler(applyBootstrap).withFailureHandler(onError).getOperatorBootstrap(!!isManual);
         } else {
           runner.withSuccessHandler(cfgStr => {
             state.legacyBackendWarning = true;
@@ -1459,11 +1545,8 @@
         return;
       }
 
-      fetch(`${getApiUrl()}?api=bootstrap`)
-        .then(r => {
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          return r.json();
-        })
+      const url = `${getApiUrl()}?api=bootstrap${isManual ? "&refresh=1" : ""}`;
+      fetchJsonWithTimeout(url, { method: "GET" }, 25000)
         .then(data => {
           if (data && data.config) {
             applyBootstrap(data);
@@ -1482,15 +1565,15 @@
         if (state.mode === "gas") {
           const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
           if (typeof runner[gasFnName] !== "function") {
-            return reject(new Error("後端尚未更新至 v7.0，請先貼上新版 Code.gs"));
+            return reject(new Error("後端尚未更新至最新版，請先貼上新版 Code.gs"));
           }
           runner[gasFnName].apply(runner, gasArgs);
         } else {
-          fetch(getApiUrl(), {
+          fetchJsonWithTimeout(getApiUrl(), {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ action, ...bodyObj })
-          }).then(r => r.json()).then(resolve).catch(reject);
+          }, 25000).then(resolve).catch(reject);
         }
       });
     }
@@ -1521,8 +1604,7 @@
         if (state.mode === "gas") {
           google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).queryMyOrders(keyword, "");
         } else {
-          fetch(`${getApiUrl()}?api=orders&q=${encodeURIComponent(keyword)}`)
-            .then(r => r.json())
+          fetchJsonWithTimeout(`${getApiUrl()}?api=orders&q=${encodeURIComponent(keyword)}`, { method: "GET" }, 20000)
             .then(res => resolve(res.orders || []))
             .catch(reject);
         }
@@ -1648,7 +1730,7 @@
             const unprintTag = info.unprinted > 0 ? `<span class="badge badge-indigo">未印 ${info.unprinted}</span>` : "";
             const flavors = Object.keys(info.itemTotals).map(nm => `${nm} ${info.itemTotals[nm]}`).join(" · ");
             return `
-              <div class="ios-row clickable" onclick="jumpToQueueBrand('${esc(info.brand)}')">
+              <div class="ios-row clickable" onclick="jumpToQueueBrand('${escJs(info.brand)}')">
                 <div class="row-main">
                   <div class="row-title">
                     <span>${esc(info.brand)}</span>
@@ -1751,8 +1833,32 @@
       copyText(lines.join("\n"), "已複製各口味叫貨明細");
     }
 
-    /* ---------------- TAB 2: Quick Order List (With Starred Pinned Brands) ---------------- */
+    /* ---------------- TAB 2: Quick Order List (With Persistent Search Input & Pinned Brands) ---------------- */
     function renderOrderList(el) {
+      if (!el.querySelector("#order-tab-root")) {
+        el.innerHTML = `
+          <div id="order-tab-root" style="display:flex; flex-direction:column; gap:14px;">
+            <div id="order-prefill-wrap"></div>
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="order-brand-search" class="ios-search" type="text" oninput="state.brandSearch=this.value; renderOrderListBody();" placeholder="搜尋開團商品或口味...">
+            </div>
+            <div id="order-list-body" style="display:flex; flex-direction:column; gap:14px;"></div>
+          </div>
+        `;
+      }
+      const searchEl = document.getElementById("order-brand-search");
+      if (searchEl && document.activeElement !== searchEl && searchEl.value !== state.brandSearch) {
+        searchEl.value = state.brandSearch;
+      }
+      renderOrderListBody();
+    }
+
+    function renderOrderListBody() {
+      const prefillWrap = document.getElementById("order-prefill-wrap");
+      const listBody = document.getElementById("order-list-body");
+      if (!prefillWrap || !listBody) return;
+
       const pendMap = {};
       state.unshipped.forEach(o => { pendMap[o.brand] = (pendMap[o.brand] || 0) + 1; });
 
@@ -1778,8 +1884,8 @@
         }
         const subParts = [priceText, cfg.boxSize ? `${cfg.boxSize}${cfg.unit}免運` : ""].filter(Boolean).join(" · ");
         return `
-          <div class="ios-row clickable" onclick="openOrderSheet('${esc(bName)}')">
-            <button type="button" class="star-btn ${isPinned ? "pinned" : ""}" onclick="togglePinBrand('${esc(bName)}', event)" title="置頂商品">${isPinned ? "★" : "☆"}</button>
+          <div class="ios-row clickable" onclick="openOrderSheet('${escJs(bName)}')">
+            <button type="button" class="star-btn ${isPinned ? "pinned" : ""}" onclick="togglePinBrand('${escJs(bName)}', event)" title="置頂商品">${isPinned ? "★" : "☆"}</button>
             <div class="row-main">
               <div class="row-title">
                 <span>${esc(bName)}</span>
@@ -1795,10 +1901,10 @@
         `;
       };
 
-      const prefillHtml = state.pendingBuyerPrefill
+      prefillWrap.innerHTML = state.pendingBuyerPrefill
         ? `<div class="info-banner blue">
             <span>已帶入團主：<strong>${esc(state.pendingBuyerPrefill.name)}</strong>（點商品立刻建單）</span>
-            <button class="section-action" onclick="state.pendingBuyerPrefill=null; renderCurrentTab();">取消</button>
+            <button class="section-action" onclick="state.pendingBuyerPrefill=null; renderOrderListBody();">取消</button>
           </div>`
         : "";
 
@@ -1816,19 +1922,41 @@
           </div>`
         : (pinned.length === 0 ? `<div class="empty-state">查無符合「${esc(state.brandSearch)}」的開團商品</div>` : "");
 
-      el.innerHTML = `
-        ${prefillHtml}
-        <div class="search-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input class="ios-search" type="text" value="${esc(state.brandSearch)}" oninput="state.brandSearch=this.value; renderCurrentTab();" placeholder="搜尋開團商品或口味...">
-        </div>
-        ${pinnedSection}
-        ${othersSection}
-      `;
+      listBody.innerHTML = `${pinnedSection}${othersSection}`;
     }
 
-    /* ---------------- TAB 3: Unshipped Queue (Cross-Brand Overlap + Waybill Print) ---------------- */
+    /* ---------------- TAB 3: Unshipped Queue (Persistent Search + Stable Key + Print Lock) ---------------- */
     function renderQueue(el) {
+      if (!el.querySelector("#queue-tab-root")) {
+        el.innerHTML = `
+          <div id="queue-tab-root" style="display:flex; flex-direction:column; gap:14px;">
+            <div id="queue-pills-wrap" class="pill-strip no-scrollbar"></div>
+            <div id="queue-print-seg" class="ios-segmented cols-3"></div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <div class="search-wrap" style="flex:1;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="queue-search-input" class="ios-search" type="text" oninput="state.queueSearch=this.value; renderQueueBody();" placeholder="篩選姓名、電話、分倉或備註...">
+              </div>
+              <button id="queue-copy-btn" class="btn-soft-sm hidden" style="height:42px;" onclick="copyFilteredWaybills()">複製打單</button>
+            </div>
+            <div id="queue-list-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        `;
+      }
+      const searchEl = document.getElementById("queue-search-input");
+      if (searchEl && document.activeElement !== searchEl && searchEl.value !== state.queueSearch) {
+        searchEl.value = state.queueSearch;
+      }
+      renderQueueBody();
+    }
+
+    function renderQueueBody() {
+      const pillsWrap = document.getElementById("queue-pills-wrap");
+      const printSeg = document.getElementById("queue-print-seg");
+      const copyBtn = document.getElementById("queue-copy-btn");
+      const listBody = document.getElementById("queue-list-body");
+      if (!pillsWrap || !printSeg || !listBody) return;
+
       const unshipped = state.unshipped;
       const counts = {};
       unshipped.forEach(o => { counts[o.brand] = (counts[o.brand] || 0) + 1; });
@@ -1839,7 +1967,6 @@
       const kw = state.queueSearch.trim().toLowerCase();
       const kwPhone = normPhone(kw);
 
-      // 先依品牌與關鍵字篩選，統計已印/未印數量
       const baseList = unshipped.filter(o => {
         if (state.queueBrandFilter !== "全部" && o.brand !== state.queueBrandFilter) return false;
         if (!kw) return true;
@@ -1856,34 +1983,42 @@
         return true;
       });
 
-      const pillsHtml = pillBrands.map(b => {
+      pillsWrap.innerHTML = pillBrands.map(b => {
         const cnt = b === "全部" ? unshipped.length : counts[b];
         const act = b === state.queueBrandFilter ? "active" : "";
-        return `<button class="filter-pill ${act}" onclick="state.queueBrandFilter='${esc(b)}'; renderCurrentTab();">${esc(b)} (${cnt})</button>`;
+        return `<button class="filter-pill ${act}" onclick="state.queueBrandFilter='${escJs(b)}'; renderQueueBody();">${esc(b)} (${cnt})</button>`;
       }).join("");
 
-      const cardsHtml = filtered.length === 0
+      printSeg.innerHTML = `
+        <button class="ios-seg-btn ${state.queuePrintFilter === "all" ? "active" : ""}" onclick="state.queuePrintFilter='all'; renderQueueBody();">全部 (${baseList.length})</button>
+        <button class="ios-seg-btn ${state.queuePrintFilter === "unprinted" ? "active" : ""}" onclick="state.queuePrintFilter='unprinted'; renderQueueBody();">未印託運 (${unprintedInScope})</button>
+        <button class="ios-seg-btn ${state.queuePrintFilter === "printed" ? "active" : ""}" onclick="state.queuePrintFilter='printed'; renderQueueBody();">已印託運 (${printedInScope})</button>
+      `;
+
+      if (copyBtn) copyBtn.classList.toggle("hidden", filtered.length === 0);
+
+      listBody.innerHTML = filtered.length === 0
         ? `<div class="empty-state">這個篩選條件下沒有待出貨訂單</div>`
         : filtered.map(o => {
-            const realIdx = state.unshipped.indexOf(o);
+            const bJs = escJs(o.brand);
+            const rNum = Number(o.rowNum);
+            const isBusy = state.pendingRowOps.has("print|" + rowKey(o.brand, rNum));
             const isUrgent = /優先|急|拒收|不收貨/.test(o.note || "");
             const chips = (o.items || []).map(it => `<span class="item-chip">${esc(it.name)} × ${it.qty}</span>`).join("");
             const noteHtml = o.note
               ? `<div class="info-banner ${isUrgent ? "red" : "orange"}"><span>${isUrgent ? "⚠️ " : "📝 "}${esc(o.note).replace(/\n/g, "<br>")}</span></div>`
               : "";
 
-            // 同客跨品項未出貨提醒
             const ph = normPhone(o.phone);
             const siblings = (ph && crossMap[ph]) ? crossMap[ph].filter(x => x.brand !== o.brand) : [];
             let crossBanner = "";
             if (siblings.length > 0) {
               const summaryTxt = siblings.map(s => `${s.brand}(${s.totalQty}${s.unit || "件"})`).join("、");
-              crossBanner = `<div class="info-banner indigo" onclick="filterQueueByPhone('${esc(o.phone)}')"><span>🔗 同客另有未出：${esc(summaryTxt)}</span><span style="flex-shrink:0;">一起看 ›</span></div>`;
+              crossBanner = `<div class="info-banner indigo" onclick="filterQueueByPhone('${escJs(o.phone)}')"><span>🔗 同客另有未出：${esc(summaryTxt)}</span><span style="flex-shrink:0;">一起看 ›</span></div>`;
             }
 
-            // 託運單列印鈕（僅在有託運單列印欄的工作表顯示）
             const printBtnHtml = (o.printed !== null && o.printed !== undefined)
-              ? `<button class="btn-soft-sm ${o.printed ? "printed" : ""}" onclick="handleTogglePrinted(${realIdx})">${o.printed ? "✅ 已印託運單" : "🖨️ 未印託運單"}</button>`
+              ? `<button class="btn-soft-sm ${o.printed ? "printed" : ""}" ${isBusy ? "disabled style='opacity:0.55;'" : ""} onclick="handleTogglePrinted('${bJs}', ${rNum})">${o.printed ? "✅ 已印託運單" : "🖨️ 未印託運單"}</button>`
               : "";
 
             return `
@@ -1893,7 +2028,7 @@
                     <div class="row-title">
                       <span>${esc(o.brand)}</span>
                       ${o.orderId ? `<span class="badge badge-blue">${esc(o.orderId)}</span>` : ""}
-                      <span style="font-size:12px; font-weight:500; color:var(--sub);">· ${esc(o.date || "未填")} · 第${o.rowNum}列</span>
+                      <span style="font-size:12px; font-weight:500; color:var(--sub);">· ${esc(o.date || "未填")} · 第${rNum}列</span>
                     </div>
                     <div style="font-size:14px; font-weight:700; margin-top:4px;">
                       ${esc(o.customer)}
@@ -1910,33 +2045,13 @@
                 ${crossBanner}
                 ${noteHtml}
                 <div class="order-actions">
-                  <button class="btn-primary-sm" onclick="openShipSheetFromUnshipped(${realIdx})">填物流出貨</button>
+                  <button class="btn-primary-sm" onclick="openShipSheetByKey('${bJs}', ${rNum})">填物流出貨</button>
                   ${printBtnHtml}
-                  <button class="btn-soft-sm" onclick="copyOrderAddress(${realIdx})">複製地址</button>
+                  <button class="btn-soft-sm" onclick="copyOrderAddressByKey('${bJs}', ${rNum})">複製地址</button>
                 </div>
               </div>
             `;
           }).join("");
-
-      el.innerHTML = `
-        <div class="pill-strip no-scrollbar">${pillsHtml}</div>
-
-        <div class="ios-segmented cols-3">
-          <button class="ios-seg-btn ${state.queuePrintFilter === "all" ? "active" : ""}" onclick="state.queuePrintFilter='all'; renderCurrentTab();">全部 (${baseList.length})</button>
-          <button class="ios-seg-btn ${state.queuePrintFilter === "unprinted" ? "active" : ""}" onclick="state.queuePrintFilter='unprinted'; renderCurrentTab();">未印託運 (${unprintedInScope})</button>
-          <button class="ios-seg-btn ${state.queuePrintFilter === "printed" ? "active" : ""}" onclick="state.queuePrintFilter='printed'; renderCurrentTab();">已印託運 (${printedInScope})</button>
-        </div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <div class="search-wrap" style="flex:1;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input class="ios-search" type="text" value="${esc(state.queueSearch)}" oninput="state.queueSearch=this.value; renderCurrentTab();" placeholder="篩選姓名、電話、分倉或備註...">
-          </div>
-          ${filtered.length > 0 ? `<button class="btn-soft-sm" style="height:42px;" onclick="copyFilteredWaybills()">複製打單</button>` : ""}
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:12px;">${cardsHtml}</div>
-      `;
     }
 
     function filterQueueByPhone(phone) {
@@ -1944,28 +2059,38 @@
       state.queueBrandFilter = "全部";
       state.queuePrintFilter = "all";
       state.queueSearch = phone;
-      renderCurrentTab();
+      const searchEl = document.getElementById("queue-search-input");
+      if (searchEl) searchEl.value = phone;
+      renderQueueBody();
       showToast("已篩出這位客人的所有未出貨訂單");
     }
 
-    function handleTogglePrinted(unshippedIdx) {
-      const o = state.unshipped[unshippedIdx];
+    function handleTogglePrinted(brand, rowNum) {
+      const o = findUnshippedOrder(brand, rowNum);
       if (!o) return;
+      const opKey = "print|" + rowKey(brand, rowNum);
+      if (state.pendingRowOps.has(opKey)) return;
+
       haptic();
       const nextVal = !o.printed;
-      o.printed = nextVal; // 立即更新畫面回饋
-      renderCurrentTab();
+      state.pendingRowOps.add(opKey);
+      o.printed = nextVal;
+      renderQueueBody();
 
       apiTogglePrinted(o.brand, o.rowNum, nextVal)
         .then(res => {
+          state.pendingRowOps.delete(opKey);
           if (!res || res.result !== "success") {
             o.printed = !nextVal;
             renderCurrentTab();
             return showToast((res && res.message) || "更新託運單狀態失敗", true);
           }
+          saveBootstrapCache();
+          renderCurrentTab();
           showToast(nextVal ? `✅ ${o.customer} 已標記「已印託運單」` : `已改回「未印託運單」`);
         })
         .catch(err => {
+          state.pendingRowOps.delete(opKey);
           o.printed = !nextVal;
           renderCurrentTab();
           showToast("同步失敗：" + ((err && err.message) || String(err)), true);
@@ -1974,12 +2099,14 @@
 
     function copyFilteredWaybills() {
       const kw = state.queueSearch.trim().toLowerCase();
+      const kwPhone = normPhone(kw);
       const list = state.unshipped.filter(o => {
         if (state.queueBrandFilter !== "全部" && o.brand !== state.queueBrandFilter) return false;
         if (state.queuePrintFilter === "unprinted" && o.printed !== false) return false;
         if (state.queuePrintFilter === "printed" && o.printed !== true) return false;
         if (!kw) return true;
-        return [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase().includes(kw);
+        const hay = [o.brand, o.customer, o.phone, o.orderId, o.address, o.note].join(" ").toLowerCase();
+        return hay.includes(kw) || (kwPhone.length >= 4 && normPhone(o.phone).includes(kwPhone));
       });
       const lines = list.map((o, i) => {
         const itemsStr = (o.items || []).map(it => `${it.name}*${it.qty}`).join(" ");
@@ -1988,8 +2115,8 @@
       copyText(lines.join("\n"), `已複製 ${list.length} 筆打單明細`);
     }
 
-    function copyOrderAddress(unshippedIdx) {
-      const o = state.unshipped[unshippedIdx];
+    function copyOrderAddressByKey(brand, rowNum) {
+      const o = findUnshippedOrder(brand, rowNum);
       if (!o) return;
       const txt = `${o.customer} ${o.phone || ""}\n${o.address || ""}`.trim();
       copyText(txt, "已複製收件人與地址");
@@ -1997,12 +2124,68 @@
 
     /* ---------------- TAB 4: History + Frequent Buyers + Vendor Settlement ---------------- */
     function renderCustomers(el) {
+      if (!el.querySelector("#cust-tab-root")) {
+        el.innerHTML = `
+          <div id="cust-tab-root" style="display:flex; flex-direction:column; gap:14px;">
+            <div id="cust-subtab-seg" class="ios-segmented cols-3"></div>
+            <div id="cust-search-row" style="display:flex; gap:8px;">
+              <div class="search-wrap" style="flex:1;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="cust-search-input" class="ios-search" type="text" enterkeyhint="search" oninput="onCustSearchInput(this.value)" onkeydown="if(event.key==='Enter') runHistorySearch();" placeholder="輸入姓名、電話、分倉或單號按查詢...">
+              </div>
+              <button id="cust-search-btn" class="primary-pill-btn" style="height:42px; border-radius:12px;" onclick="runHistorySearch()">查詢</button>
+            </div>
+            <div id="cust-list-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        `;
+      }
+      renderCustChrome();
+      renderCustBody();
+    }
+
+    function renderCustChrome() {
+      const seg = document.getElementById("cust-subtab-seg");
+      const searchRow = document.getElementById("cust-search-row");
+      const searchInput = document.getElementById("cust-search-input");
+      const searchBtn = document.getElementById("cust-search-btn");
+      if (!seg) return;
+
       const buyers = getMergedFrequentBuyers();
       const unsettledCnt = state.unsettled.length;
-      let bodyHtml = "";
+
+      seg.innerHTML = `
+        <button class="ios-seg-btn ${state.custSubTab === "orders" ? "active" : ""}" onclick="switchCustSubTab('orders')">跨表查單</button>
+        <button class="ios-seg-btn ${state.custSubTab === "buyers" ? "active" : ""}" onclick="switchCustSubTab('buyers')">常客 (${buyers.length})</button>
+        <button class="ios-seg-btn ${state.custSubTab === "settle" ? "active" : ""}" onclick="switchCustSubTab('settle')">廠商對帳 (${unsettledCnt})</button>
+      `;
+
+      if (searchRow) searchRow.style.display = state.custSubTab === "settle" ? "none" : "flex";
+      if (searchBtn) searchBtn.style.display = state.custSubTab === "orders" ? "" : "none";
+      if (searchInput) {
+        searchInput.placeholder = state.custSubTab === "orders"
+          ? "輸入姓名、電話、分倉或單號按查詢..."
+          : "輸入 1 字找常客或分倉...";
+        if (document.activeElement !== searchInput && searchInput.value !== state.custSearch) {
+          searchInput.value = state.custSearch;
+        }
+      }
+    }
+
+    function switchCustSubTab(sub) {
+      haptic();
+      state.custSubTab = sub;
+      renderCustChrome();
+      renderCustBody();
+    }
+
+    function renderCustBody() {
+      const bodyEl = document.getElementById("cust-list-body");
+      if (!bodyEl) return;
+
+      const buyers = getMergedFrequentBuyers();
+      const unsettledCnt = state.unsettled.length;
 
       if (state.custSubTab === "settle") {
-        // 廠商待結帳對帳看板
         const totalAmt = state.unsettled.reduce((s, o) => s + (o.amount || 0), 0);
         const byBrand = {};
         state.unsettled.forEach(o => {
@@ -2016,10 +2199,11 @@
         const groupsHtml = brandGroups.length === 0
           ? `<div class="empty-state">所有已出貨訂單都已跟廠商結清 🎉</div>`
           : brandGroups.map(g => {
+              const bJs = escJs(g.brand);
               const isOpen = !!state.expandedSettleBrands[g.brand];
               const detailRows = isOpen
                 ? `<div style="border-top:0.5px solid var(--sep); padding:10px 14px; display:flex; flex-direction:column; gap:10px;">
-                    <button class="sheet-cta-secondary" style="padding:10px;" onclick="settleEntireBrand('${esc(g.brand)}')">一鍵全部勾選結帳（${g.orders.length} 筆 · $${g.totalAmount.toLocaleString()}）</button>
+                    <button class="sheet-cta-secondary" style="padding:10px;" onclick="settleEntireBrand('${bJs}')">一鍵全部勾選結帳（${g.orders.length} 筆 · $${g.totalAmount.toLocaleString()}）</button>
                     ${g.orders.map(o => `
                       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:0.5px solid var(--sep);">
                         <div class="row-main">
@@ -2027,8 +2211,8 @@
                           <div style="font-size:12px; color:var(--sub); margin-top:2px;">出貨 ${esc(o.shippedDate || "已出")} · ${o.totalQty}${esc(o.unit || "包")} · 第${o.rowNum}列</div>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-                          <span style="font-size:14px; font-weight:800; color:var(--blue);">$${o.amount.toLocaleString()}</span>
-                          <button class="preset-btn" onclick="settleSingleOrder('${esc(o.brand)}', ${o.rowNum})">結帳</button>
+                          <span style="font-size:14px; font-weight:800; color:var(--blue);">$${Number(o.amount || 0).toLocaleString()}</span>
+                          <button class="preset-btn" onclick="settleSingleOrder('${escJs(o.brand)}', ${Number(o.rowNum)})">結帳</button>
                         </div>
                       </div>
                     `).join("")}
@@ -2036,7 +2220,7 @@
                 : "";
               return `
                 <div class="ios-card">
-                  <div class="ios-row clickable" onclick="toggleSettleBrand('${esc(g.brand)}')">
+                  <div class="ios-row clickable" onclick="toggleSettleBrand('${bJs}')">
                     <div class="row-main">
                       <div class="row-title">
                         <span>${esc(g.brand)}</span>
@@ -2054,7 +2238,7 @@
               `;
             }).join("");
 
-        bodyHtml = `
+        bodyEl.innerHTML = `
           <div class="info-banner blue">
             <span>已出貨尚未結帳合計：<strong>${unsettledCnt} 筆</strong></span>
             <strong style="font-size:15px;">$${totalAmt.toLocaleString()}</strong>
@@ -2063,7 +2247,7 @@
         `;
       } else if (state.custSubTab === "orders") {
         if (state.searchingHistory) {
-          bodyHtml = renderLoadingSkeleton();
+          bodyEl.innerHTML = renderLoadingSkeleton();
         } else {
           const list = state.searchResults !== null ? state.searchResults : state.unshipped.slice(0, 20);
           const heading = state.searchResults !== null
@@ -2100,7 +2284,7 @@
                 `;
               }).join("");
 
-          bodyHtml = `
+          bodyEl.innerHTML = `
             <div>
               <div class="section-head"><span class="section-label">${heading}</span></div>
               <div style="display:flex; flex-direction:column; gap:10px;">${cards}</div>
@@ -2113,7 +2297,7 @@
           ? buyers.filter(b => [b.label, b.name, b.phone, b.oid, b.address, b.note].join(" ").toLowerCase().includes(kw))
           : buyers;
 
-        bodyHtml = filtered.length === 0
+        bodyEl.innerHTML = filtered.length === 0
           ? `<div class="empty-state">找不到符合條件的常客</div>`
           : `<div class="ios-card">` + filtered.map((b, idx) => `
               <div class="ios-row clickable" onclick="startOrderFromBuyerIndex(${idx})">
@@ -2128,63 +2312,52 @@
               </div>
             `).join("") + `</div>`;
       }
-
-      const showSearchRow = state.custSubTab !== "settle";
-      const searchPlaceholder = state.custSubTab === "orders"
-        ? "輸入姓名、電話、分倉或單號按查詢..."
-        : "輸入 1 字找常客或分倉...";
-
-      el.innerHTML = `
-        <div class="ios-segmented cols-3">
-          <button class="ios-seg-btn ${state.custSubTab === "orders" ? "active" : ""}" onclick="state.custSubTab='orders'; renderCurrentTab();">跨表查單</button>
-          <button class="ios-seg-btn ${state.custSubTab === "buyers" ? "active" : ""}" onclick="state.custSubTab='buyers'; renderCurrentTab();">常客 (${buyers.length})</button>
-          <button class="ios-seg-btn ${state.custSubTab === "settle" ? "active" : ""}" onclick="state.custSubTab='settle'; renderCurrentTab();">廠商對帳 (${unsettledCnt})</button>
-        </div>
-
-        ${showSearchRow ? `
-        <div style="display:flex; gap:8px;">
-          <div class="search-wrap" style="flex:1;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="cust-search-input" class="ios-search" type="text" enterkeyhint="search" value="${esc(state.custSearch)}" oninput="onCustSearchInput(this.value)" onkeydown="if(event.key==='Enter') runHistorySearch();" placeholder="${searchPlaceholder}">
-          </div>
-          ${state.custSubTab === "orders" ? `<button class="primary-pill-btn" style="height:42px; border-radius:12px;" onclick="runHistorySearch()">查詢</button>` : ""}
-        </div>` : ""}
-
-        ${bodyHtml}
-      `;
     }
 
     function toggleSettleBrand(brand) {
       haptic();
       state.expandedSettleBrands[brand] = !state.expandedSettleBrands[brand];
-      renderCurrentTab();
+      renderCustBody();
     }
 
     function settleSingleOrder(brand, rowNum) {
-      haptic("heavy");
-      const target = state.unsettled.find(o => o.brand === brand && o.rowNum === rowNum);
+      const opKey = "settle|" + rowKey(brand, rowNum);
+      if (state.pendingRowOps.has(opKey)) return;
+      const target = state.unsettled.find(o => o.brand === brand && Number(o.rowNum) === Number(rowNum));
       if (!target) return;
-      // 樂觀移除
-      state.unsettled = state.unsettled.filter(o => !(o.brand === brand && o.rowNum === rowNum));
-      renderCurrentTab();
 
-      apiMarkSettled([{ brand, rowNum, settled: true }])
+      haptic("heavy");
+      state.pendingRowOps.add(opKey);
+      state.unsettled = state.unsettled.filter(o => !(o.brand === brand && Number(o.rowNum) === Number(rowNum)));
+      renderCustChrome();
+      renderCustBody();
+
+      apiMarkSettled([{ brand, rowNum: Number(rowNum), settled: true }])
         .then(res => {
+          state.pendingRowOps.delete(opKey);
           if (!res || res.result !== "success") {
-            state.unsettled.unshift(target);
+            if (!state.unsettled.some(o => o.brand === brand && Number(o.rowNum) === Number(rowNum))) {
+              state.unsettled.unshift(target);
+            }
             renderCurrentTab();
             return showToast((res && res.message) || "結帳勾選失敗", true);
           }
-          showToast(`✅ ${target.customer}（$${target.amount.toLocaleString()}）已勾選廠商結帳`);
+          saveBootstrapCache();
+          showToast(`✅ ${target.customer}（$${Number(target.amount || 0).toLocaleString()}）已勾選廠商結帳`);
         })
         .catch(err => {
-          state.unsettled.unshift(target);
+          state.pendingRowOps.delete(opKey);
+          if (!state.unsettled.some(o => o.brand === brand && Number(o.rowNum) === Number(rowNum))) {
+            state.unsettled.unshift(target);
+          }
           renderCurrentTab();
           showToast("同步失敗：" + ((err && err.message) || String(err)), true);
         });
     }
 
     function settleEntireBrand(brand) {
+      const opKey = "settleBrand|" + brand;
+      if (state.pendingRowOps.has(opKey)) return;
       const targets = state.unsettled.filter(o => o.brand === brand);
       if (targets.length === 0) return;
       const totalAmt = targets.reduce((s, o) => s + (o.amount || 0), 0);
@@ -2192,20 +2365,25 @@
         return;
       }
       haptic("heavy");
+      state.pendingRowOps.add(opKey);
       const payload = targets.map(o => ({ brand: o.brand, rowNum: o.rowNum, settled: true }));
       state.unsettled = state.unsettled.filter(o => o.brand !== brand);
-      renderCurrentTab();
+      renderCustChrome();
+      renderCustBody();
 
       apiMarkSettled(payload)
         .then(res => {
+          state.pendingRowOps.delete(opKey);
           if (!res || res.result !== "success") {
             state.unsettled = targets.concat(state.unsettled);
             renderCurrentTab();
             return showToast((res && res.message) || "批次結帳失敗", true);
           }
+          saveBootstrapCache();
           showToast(`✅ 「${brand}」${res.updatedCount} 筆已全部結清`);
         })
         .catch(err => {
+          state.pendingRowOps.delete(opKey);
           state.unsettled = targets.concat(state.unsettled);
           renderCurrentTab();
           showToast("同步失敗：" + ((err && err.message) || String(err)), true);
@@ -2215,10 +2393,10 @@
     function onCustSearchInput(val) {
       state.custSearch = val;
       if (state.custSubTab === "buyers") {
-        renderCurrentTab();
+        renderCustBody();
       } else if (!val.trim() && state.searchResults !== null) {
         state.searchResults = null;
-        renderCurrentTab();
+        renderCustBody();
       }
     }
 
@@ -2226,23 +2404,23 @@
       const kw = state.custSearch.trim();
       if (!kw) {
         state.searchResults = null;
-        renderCurrentTab();
+        renderCustBody();
         return showToast("請輸入姓名、手機或單號關鍵字");
       }
       haptic();
       dismissKeyboard();
       state.searchingHistory = true;
-      renderCurrentTab();
+      renderCustBody();
       apiQueryOrders(kw)
         .then(res => {
           state.searchingHistory = false;
           state.searchResults = Array.isArray(res) ? res : [];
-          renderCurrentTab();
+          renderCustBody();
         })
         .catch(err => {
           state.searchingHistory = false;
           state.searchResults = [];
-          renderCurrentTab();
+          renderCustBody();
           showToast("查詢失敗：" + ((err && err.message) || String(err)), true);
         });
     }
@@ -2606,6 +2784,7 @@
           if (res.order) {
             state.unshipped.unshift(res.order);
             updateBadges();
+            saveBootstrapCache();
           }
 
           const rowHint = res.rowNum ? `（第 ${res.rowNum} 列）` : "";
@@ -2634,8 +2813,8 @@
     /*************************************************************************
      * 6. SHEET 2: 1-Tap Fulfillment Sheet
      *************************************************************************/
-    function openShipSheetFromUnshipped(idx) {
-      const o = state.unshipped[idx];
+    function openShipSheetByKey(brand, rowNum) {
+      const o = findUnshippedOrder(brand, rowNum);
       if (o) openShipSheet(o);
     }
 
@@ -2648,6 +2827,12 @@
     function getTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function syncOtherCarrierChips() {
+      document.querySelectorAll("#ss-other-wrap [data-carrier]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-carrier") === state.selectedCarrier);
+      });
     }
 
     function openShipSheet(order) {
@@ -2670,10 +2855,10 @@
 
       const c = order.carrier || "新竹";
       if (["新竹", "大榮", "黑貓"].includes(c)) {
-        selectCarrierSeg(c);
+        selectCarrierSeg(c, true);
       } else {
-        selectCarrierSeg("其他");
         state.selectedCarrier = c;
+        selectCarrierSeg("其他", true);
       }
 
       updateLinePreview();
@@ -2686,15 +2871,18 @@
       updateLinePreview();
     }
 
-    function selectCarrierSeg(val) {
-      haptic();
+    function selectCarrierSeg(val, silent) {
+      if (!silent) haptic();
       document.querySelectorAll("#ss-carrier-seg .ios-seg-btn").forEach(btn => {
         btn.classList.toggle("active", btn.textContent.trim() === val);
       });
       const otherWrap = document.getElementById("ss-other-wrap");
       if (val === "其他") {
         otherWrap.classList.remove("hidden");
-        state.selectedCarrier = "自取";
+        if (!state.selectedCarrier || ["新竹", "大榮", "黑貓"].includes(state.selectedCarrier)) {
+          state.selectedCarrier = "自取";
+        }
+        syncOtherCarrierChips();
       } else {
         otherWrap.classList.add("hidden");
         state.selectedCarrier = val;
@@ -2705,6 +2893,7 @@
     function selectOtherCarrier(val) {
       haptic();
       state.selectedCarrier = val;
+      syncOtherCarrierChips();
       showToast(`已選擇：${val}`);
       updateLinePreview();
     }
@@ -2739,22 +2928,31 @@
       haptic("heavy");
       dismissKeyboard();
       state.savingShip = true;
-      const btn = document.getElementById("ss-btn-copy");
-      btn.disabled = true;
-      btn.textContent = "寫回試算表中...";
+      const btnTop = document.getElementById("ss-top-save");
+      const btnCopy = document.getElementById("ss-btn-copy");
+      const btnOnly = document.getElementById("ss-btn-only");
+      if (btnTop) btnTop.disabled = true;
+      if (btnCopy) { btnCopy.disabled = true; btnCopy.textContent = "寫回試算表中..."; }
+      if (btnOnly) btnOnly.disabled = true;
+
+      const resetShipBtns = () => {
+        state.savingShip = false;
+        if (btnTop) btnTop.disabled = false;
+        if (btnCopy) { btnCopy.disabled = false; btnCopy.textContent = "儲存出貨並複製 LINE 通知"; }
+        if (btnOnly) btnOnly.disabled = false;
+      };
 
       const notice = buildLineNotice();
 
       apiUpdateShipping(args)
         .then(res => {
-          state.savingShip = false;
-          btn.disabled = false;
-          btn.textContent = "儲存出貨並複製 LINE 通知";
+          resetShipBtns();
 
           if (!res || res.result !== "success") {
             return showToast("更新失敗：" + ((res && res.message) || "未知錯誤"), true);
           }
 
+          const wasShipped = o.status === "已出貨";
           o.shippedDate = args.shippedDate;
           o.carrier = args.carrier;
           o.tracking = args.tracking;
@@ -2762,15 +2960,36 @@
           o.note = args.note;
           o.status = (args.shippedDate || args.tracking) ? "已出貨" : "未出貨";
 
+          const isSameRow = item => item.brand === o.brand && Number(item.rowNum) === Number(o.rowNum);
+
           if (o.status === "已出貨") {
-            state.unshipped = state.unshipped.filter(item => !(item.brand === o.brand && item.rowNum === o.rowNum));
-            // 若該表有結帳欄，出貨後同步加入廠商待結帳清單
+            state.unshipped = state.unshipped.filter(item => !isSameRow(item));
+            // 若該表有結帳欄且先前尚未結帳，出貨後同步加入／更新廠商待結帳清單（避免編輯已出貨單重複新增）
             const cfg = state.config[o.brand];
             if (cfg && cfg.hasSettleCol && o.amount && o.amount > 0) {
-              state.unsettled.unshift({ ...o });
+              const existIdx = state.unsettled.findIndex(isSameRow);
+              if (existIdx >= 0) {
+                state.unsettled[existIdx] = { ...state.unsettled[existIdx], ...o };
+              } else if (!wasShipped) {
+                state.unsettled.unshift({ ...o });
+              }
+            }
+          } else {
+            // 若清空出貨日與單號，退回未出貨佇列並從待結帳移除
+            state.unsettled = state.unsettled.filter(item => !isSameRow(item));
+            const existUnshipIdx = state.unshipped.findIndex(isSameRow);
+            if (existUnshipIdx >= 0) {
+              state.unshipped[existUnshipIdx] = { ...state.unshipped[existUnshipIdx], ...o };
+            } else {
+              state.unshipped.unshift({ ...o });
             }
           }
 
+          if (Array.isArray(state.searchResults)) {
+            state.searchResults = state.searchResults.map(item => isSameRow(item) ? { ...item, ...o } : item);
+          }
+
+          saveBootstrapCache();
           closeAllSheets();
           updateBadges();
           renderCurrentTab();
@@ -2782,9 +3001,7 @@
           }
         })
         .catch(err => {
-          state.savingShip = false;
-          btn.disabled = false;
-          btn.textContent = "儲存出貨並複製 LINE 通知";
+          resetShipBtns();
           showToast("更新錯誤：" + ((err && err.message) || String(err)), true);
         });
     }
@@ -2792,6 +3009,25 @@
     /*************************************************************************
      * 7. Keyboard Helper Bar (上一格 / 下一格 / 完成) & Sheet Helpers
      *************************************************************************/
+    function updateKbBarPosition() {
+      const kb = document.getElementById("kb-bar");
+      if (!kb) return;
+      const vv = window.visualViewport;
+      if (!vv) {
+        kb.style.bottom = "0px";
+        kb.style.paddingBottom = "";
+        return;
+      }
+      const offset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      kb.style.bottom = offset + "px";
+      kb.style.paddingBottom = offset > 40 ? "8px" : "";
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateKbBarPosition);
+      window.visualViewport.addEventListener("scroll", updateKbBarPosition);
+    }
+
     function getFocusableFieldsInScope() {
       const openSheetEl = document.querySelector(".ios-sheet.open");
       const root = openSheetEl || document.getElementById("main-content");
@@ -2824,6 +3060,7 @@
 
     document.addEventListener("focusin", e => {
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+        updateKbBarPosition();
         document.getElementById("kb-bar").classList.add("visible");
       }
     });
@@ -2837,8 +3074,9 @@
       }, 120);
     });
 
-    // Enter 鍵在一般輸入框自動跳下一格
+    // Enter 鍵在一般輸入框自動跳下一格（注音/中文組字中不攔截）
     document.addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") {
         if (e.target.id === "cust-search-input") return;
         const openSheetEl = document.querySelector(".ios-sheet.open");
@@ -2878,7 +3116,7 @@
     }
 
     /*************************************************************************
-     * 8. Boot Lifecycle
+     * 8. Boot Lifecycle (Stale-While-Revalidate for Instant iPhone Launch)
      *************************************************************************/
     window.addEventListener("DOMContentLoaded", () => {
       try {
@@ -2888,6 +3126,7 @@
         setTheme("light");
       }
 
+      loadBootstrapCache();
       syncFromBackend(false);
 
       if (typeof liff !== "undefined") {

@@ -1022,7 +1022,7 @@
           </div>
           <div class="ios-row">
             <label class="form-label" for="os-phone">電話</label>
-            <input id="os-phone" class="form-input" type="tel" enterkeyhint="next" placeholder="09xx-xxxxxx（必填）">
+            <input id="os-phone" class="form-input" type="tel" inputmode="tel" maxlength="13" enterkeyhint="next" oninput="onOrderPhoneInput(this)" onblur="onOrderPhoneInput(this)" placeholder="09xx-xxxxxx（自動加-）">
           </div>
           <div class="ios-row">
             <label class="form-label" for="os-oid">單號/倉別</label>
@@ -1266,6 +1266,31 @@
       return String(s || "").replace(/[\s\-()（）]/g, "");
     }
 
+    // 自動把手機號碼格式化成 前4-後段（例如 0912-345678 / 0912-34567），方便試算表與物流打單閱讀
+    function formatPhoneDash(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const half = s
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[－—–]/g, "-");
+      const digits = half.replace(/\D/g, "");
+      if (digits.startsWith("09")) {
+        if (digits.length <= 4) return digits;
+        return `${digits.slice(0, 4)}-${digits.slice(4, 10)}`;
+      }
+      if (half.includes("-")) return half.replace(/[^\d-]/g, "");
+      if (digits.length > 4) return `${digits.slice(0, 4)}-${digits.slice(4, 11)}`;
+      return digits;
+    }
+
+    function onOrderPhoneInput(el) {
+      if (!el) return;
+      const formatted = formatPhoneDash(el.value);
+      if (el.value !== formatted) {
+        el.value = formatted;
+      }
+    }
+
     function haptic(mode) {
       if (!navigator.vibrate) return;
       navigator.vibrate(mode === "heavy" ? [18, 40, 18] : 12);
@@ -1432,7 +1457,7 @@
           orderCount: 1
         });
         localStorage.setItem(STORAGE_KEYS.LOCAL_BUYERS, JSON.stringify(filtered.slice(0, 25)));
-        localStorage.setItem(STORAGE_KEYS.LAST_CONTACT, JSON.stringify(buyer));
+        localStorage.removeItem(STORAGE_KEYS.LAST_CONTACT);
       } catch (e) {}
     }
 
@@ -2494,11 +2519,8 @@
       if (state.pendingBuyerPrefill) {
         fillContactInputs(state.pendingBuyerPrefill);
         state.pendingBuyerPrefill = null;
-      } else if (!document.getElementById("os-name").value) {
-        try {
-          const last = JSON.parse(localStorage.getItem(STORAGE_KEYS.LAST_CONTACT) || "null");
-          if (last) fillContactInputs(last);
-        } catch (e) {}
+      } else {
+        clearOrderContact(true);
       }
 
       renderOrderSheetItems();
@@ -2580,19 +2602,21 @@
 
     function fillContactInputs(b) {
       document.getElementById("os-name").value = b.name || "";
-      document.getElementById("os-phone").value = b.phone || "";
+      document.getElementById("os-phone").value = formatPhoneDash(b.phone || "");
       document.getElementById("os-oid").value = b.oid || "";
       document.getElementById("os-address").value = b.address || "";
       document.getElementById("os-note").value = b.note || "";
       renderQuickNoteChips();
     }
 
-    function clearOrderContact() {
-      haptic();
+    function clearOrderContact(silent) {
+      if (!silent) haptic();
       ["os-buyer-search", "os-name", "os-phone", "os-oid", "os-address", "os-note"].forEach(id => {
-        document.getElementById(id).value = "";
+        const el = document.getElementById(id);
+        if (el) el.value = "";
       });
-      document.getElementById("os-buyer-dropdown").classList.add("hidden");
+      const dd = document.getElementById("os-buyer-dropdown");
+      if (dd) dd.classList.add("hidden");
       renderQuickNoteChips();
     }
 
@@ -2735,7 +2759,9 @@
       if (state.submittingOrder) return;
       const cfg = state.config[state.orderBrand];
       const name = document.getElementById("os-name").value.trim();
-      const phone = document.getElementById("os-phone").value.trim();
+      const phoneInput = document.getElementById("os-phone");
+      const phone = formatPhoneDash(phoneInput.value);
+      phoneInput.value = phone;
       const oid = document.getElementById("os-oid").value.trim();
       const address = document.getElementById("os-address").value.trim();
       const note = document.getElementById("os-note").value.trim();
@@ -2789,15 +2815,14 @@
 
           const rowHint = res.rowNum ? `（第 ${res.rowNum} 列）` : "";
           const feeHint = shippingFee > 0 ? `・含運 $${shippingFee}` : "";
+          clearOrderContact(true);
           if (keepOpen) {
             state.orderQtys = cfg.items.map(() => 0);
             state.orderFeeMode = "auto";
-            document.getElementById("os-oid").value = "";
-            document.getElementById("os-note").value = "";
-            renderQuickNoteChips();
+            state.orderManualFee = 0;
             renderOrderSheetItems();
             document.getElementById("os-body").scrollTop = 0;
-            showToast(`✅ ${state.orderBrand} 已建單${rowHint}${feeHint}，請繼續下一筆`);
+            showToast(`✅ ${state.orderBrand} 已建單${rowHint}${feeHint}，表單已清空請繼續下一筆`);
           } else {
             closeAllSheets();
             showToast(`✅ ${state.orderBrand} 已建單${rowHint}${feeHint}`);
@@ -3120,6 +3145,7 @@
      *************************************************************************/
     window.addEventListener("DOMContentLoaded", () => {
       try {
+        localStorage.removeItem(STORAGE_KEYS.LAST_CONTACT);
         const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
         setTheme(savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
       } catch (e) {
